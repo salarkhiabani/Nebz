@@ -161,6 +161,26 @@ body.menu-open{overflow:hidden}
 .quick-chip:hover,.iconbtn:hover{border-color:rgba(229,196,110,.45);background:rgba(229,196,110,.11)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Selectable market tiles */
+.asset-button{width:100%;text-align:right;color:inherit;cursor:pointer;position:relative;overflow:hidden;isolation:isolate}
+.asset-button .asset-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asset-icon{display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:-.5px}
+.asset-icon-bitcoin{background:linear-gradient(145deg,#ffe4a0,#b77a20)!important;color:#53370c!important;border-color:#ffe5a0!important;font-size:18px}
+.asset-icon-gram{background:linear-gradient(145deg,#d9e8ef,#829da8)!important;color:#263b45!important;border-color:#e4f2f8!important;font-size:15px}
+.asset-icon-gold{background:linear-gradient(145deg,#f8e6a3,#a67a28)!important;color:#594113!important}
+.asset-icon-coin{background:linear-gradient(145deg,#f7e5a5,#9b742d)!important;color:#654917!important}
+.asset-icon-crypto{background:linear-gradient(145deg,#b9e8d0,#348b70)!important;color:#123e31!important}
+.asset-tap-hint{display:block;font-size:8px;color:#817b70;margin-top:8px;opacity:.72}
+.asset-button:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at var(--tap-x,50%) var(--tap-y,50%),rgba(229,196,110,.25),transparent 58%);opacity:0;transition:opacity .25s ease}
+.asset-button:active{transform:scale(.975);border-color:rgba(229,196,110,.58);box-shadow:0 0 0 1px rgba(229,196,110,.18),0 12px 28px #0007}
+.asset-button:active:after,.asset-button.tap-pulse:after{opacity:1}
+.asset-button.tap-pulse{animation:asset-tap .42s ease}
+@keyframes asset-tap{0%{transform:scale(1)}35%{transform:scale(.965);box-shadow:0 0 0 2px rgba(229,196,110,.28),0 0 25px rgba(229,196,110,.16)}100%{transform:scale(1)}}
+.mini-toast{position:fixed;z-index:90;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:min(90vw,390px);padding:11px 16px;border:1px solid rgba(229,196,110,.28);border-radius:999px;background:rgba(27,27,27,.94);color:#eee5d2;font-size:10px;text-align:center;box-shadow:0 12px 34px #0009;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;backdrop-filter:blur(16px)}
+.mini-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.asset-button.tap-pulse{animation:none}}
+
 </style>
 </head>
 <body>
@@ -316,7 +336,7 @@ const BASE='https://raw.githubusercontent.com/hidevs/tabloo/main/data/';
 const mirror=u=>u.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/','https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
 const endpoints={latest:BASE+'latest-toman.json',popular:BASE+'popular.json',historyIndex:BASE+'history/index.json'};
 const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
-const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
+const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',GRAM_USD:'گرام (TON)',TON_USD:'گرام (TON)',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
 const faNum=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
 const fmt=n=>faNum.format(Number(n));
 const toNum=v=>{if(typeof v==='string')v=Number(v.replace(/[,\s]/g,''));return Number.isFinite(Number(v))?Number(v):null};
@@ -330,7 +350,52 @@ async function getJSON(url){let last;for(const u of [url,mirror(url)]){try{const
 function categoryOf(x){const c=(x.category||'').toLowerCase();if(c.includes('curr')||c==='forex')return'currency';if(c.includes('gold')||c==='precious_metal')return'gold';if(c.includes('coin'))return'coin';if(c.includes('crypto'))return'crypto';if(c.includes('commodity')||c==='energy')return'commodity';return c||'other'}
 function changeHTML(x){const n=toNum(x?.change_pct??x?.change_percent);if(n==null)return'<span class="change neutral">تغییر: ناموجود</span>';return `<span class="change ${n>0?'up':n<0?'down':'neutral'}">${n>0?'▲':n<0?'▼':'•'} ${fmt(Math.abs(n))}٪</span>`}
 function staleLabel(x){if(x?.stale)return'<span class="change down">داده قدیمی</span>';if(Array.isArray(x?.quality)&&x.quality.length)return'<span class="change neutral">هشدار کیفیت</span>';return''}
-function renderFeatured(){const keys=['USD_IRR_FREE','EUR_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR','USDT_IRR'];const icons=['＄','€','Au','◈','₮'];const arr=keys.map(k=>state.bySymbol[k]).filter(Boolean);$('featuredGrid').innerHTML=arr.length?arr.map((x,i)=>`<article class="asset"><div class="asset-top"><div class="asset-icon">${icons[i]||'◆'}</div>${changeHTML(x)}</div><div class="asset-name">${assetName(x)}</div><div class="asset-price">${money(value(x),x.currency)}</div><div class="asset-unit">${x.unit==='gram'?'هر گرم':x.unit==='coin'?'هر قطعه':x.currency==='USD'?'دلار آمریکا':'واحد اعلامی منبع'} ${staleLabel(x)}</div></article>`).join(''):'<div class="statebox" style="grid-column:1/-1"><strong>قیمت منتخب در دسترس نیست</strong>منبع فعلاً نمادهای منتخب را منتشر نکرده است.</div>';const dollar=state.bySymbol.USD_IRR_FREE,gold=state.bySymbol.GOLD_18K_IRR,coin=state.bySymbol.COIN_EMAMI_IRR;$('marketLeadPrice').textContent=dollar?money(value(dollar),dollar.currency):'داده موجود نیست';$('leadChange').innerHTML=dollar?changeHTML(dollar):'—';$('sideGoldPrice').textContent=gold?money(value(gold),gold.currency):'—';$('sideCoinPrice').textContent=coin?money(value(coin),coin.currency):'—';}
+function renderFeatured(){
+ const defs=[
+  {key:'USD_IRR_FREE',symbol:'$',mark:'currency',label:'دلار آزاد'},
+  {key:'EUR_IRR_FREE',symbol:'€',mark:'currency',label:'یورو'},
+  {key:'GOLD_18K_IRR',symbol:'Au',mark:'gold',label:'طلای ۱۸ عیار'},
+  {key:'COIN_EMAMI_IRR',symbol:'◉',mark:'coin',label:'سکه امامی'},
+  {key:'USDT_IRR',symbol:'₮',mark:'crypto',label:'تتر'},
+  {key:'BTC_USD',symbol:'₿',mark:'bitcoin',label:'بیت‌کوین'},
+  {key:'GRAM_USD',fallback:'TON_USD',symbol:'G',mark:'gram',label:'گرام (TON)'}
+ ];
+ const cards=defs.map(d=>({d,x:state.bySymbol[d.key]|| (d.fallback?state.bySymbol[d.fallback]:null)}));
+ const btc=cards.find(c=>c.d.key==='BTC_USD');
+ const gram=cards.find(c=>c.d.key==='GRAM_USD');
+ $('featuredGrid').innerHTML=cards.map(({d,x})=>{
+  const price=x?money(value(x),x.currency):d.key==='GRAM_USD'?'در حال دریافت…':'در انتظار داده';
+  const unit=x?(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان'):'منبع قیمت در حال بررسی';
+  return `<button type="button" class="asset asset-button" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
+   <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?changeHTML(x):'<span class="change neutral">—</span>'}</div>
+   <div class="asset-name">${d.label}</div><div class="asset-price">${price}</div>
+   <div class="asset-unit">${unit} ${x?staleLabel(x):''}</div>
+   <span class="asset-tap-hint">برای مشاهده روند لمس کن</span>
+  </button>`;
+ }).join('');
+ const dollar=state.bySymbol.USD_IRR_FREE,gold=state.bySymbol.GOLD_18K_IRR,coin=state.bySymbol.COIN_EMAMI_IRR;
+ $('marketLeadPrice').textContent=dollar?money(value(dollar),dollar.currency):'داده موجود نیست';
+ $('leadChange').innerHTML=dollar?changeHTML(dollar):'—';
+ $('sideGoldPrice').textContent=gold?money(value(gold),gold.currency):'—';
+ $('sideCoinPrice').textContent=coin?money(value(coin),coin.currency):'—';
+ bindFeaturedCards();
+}
+function bindFeaturedCards(){
+ document.querySelectorAll('.asset-button').forEach(card=>card.addEventListener('click',()=>{
+  card.classList.remove('tap-pulse');void card.offsetWidth;card.classList.add('tap-pulse');
+  const requested=card.dataset.assetSymbol;
+  const symbol=requested==='GRAM_USD'?(state.bySymbol.GRAM_USD?'GRAM_USD':state.bySymbol.TON_USD?'TON_USD':''):requested;
+  if(!symbol){showMiniToast('قیمت گرام هنوز از منبع بازار دریافت نشده است.');return}
+  const hasHistory=state.historyIndex.some(x=>x.symbol===symbol);
+  if(hasHistory){$('chartSymbol').value=symbol;state.currentChart=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),120)}
+  else showMiniToast('قیمت نمایش داده شد؛ تاریخچه این نماد هنوز در آرشیو موجود نیست.');
+ }));
+}
+function showMiniToast(message){
+ let toast=$('miniToast');if(!toast){toast=document.createElement('div');toast.id='miniToast';toast.className='mini-toast';document.body.appendChild(toast)}
+ toast.textContent=message;toast.classList.add('show');clearTimeout(window.__nebzToastTimer);window.__nebzToastTimer=setTimeout(()=>toast.classList.remove('show'),2400);
+}
+
 function renderMarkets(){const q=$('marketSearch').value.trim().toLocaleLowerCase('fa');const filtered=state.items.filter(x=>(state.category==='all'||categoryOf(x)===state.category)&&(`${assetName(x)} ${x.symbol}`).toLocaleLowerCase('fa').includes(q));const visible=filtered.slice(0,state.marketLimit);$('marketList').innerHTML=filtered.length?visible.map(x=>`<div class="rowitem"><div><div class="rowname">${assetName(x)}</div><div class="rowsub">${x.symbol} · ${groupName(categoryOf(x))} ${x.stale?'· قدیمی':Array.isArray(x.quality)&&x.quality.length?'· هشدار کیفیت':''}</div></div><div class="rowprice">${money(value(x),x.currency)}</div><div class="rowchange">${changeHTML(x)}</div></div>`).join('')+(filtered.length>visible.length?`<button class="secondary" id="loadMoreMarkets" style="width:100%;margin-top:8px">نمایش ${fmt(Math.min(120,filtered.length-visible.length))} دارایی دیگر · ${fmt(filtered.length-visible.length)} باقی‌مانده</button>`:''):'<div class="statebox"><strong>دارایی پیدا نشد</strong>عبارت جست‌وجو یا گروه انتخابی را تغییر بده.</div>';const more=$('loadMoreMarkets');if(more)more.addEventListener('click',()=>{state.marketLimit+=120;renderMarkets()})}
 function renderBubbles(){const keys=['COIN_EMAMI_BUBBLE_IRR','COIN_BAHAR_BUBBLE_IRR','COIN_HALF_BUBBLE_IRR','COIN_QUARTER_BUBBLE_IRR','COIN_GRAMI_BUBBLE_IRR'];const arr=keys.map(k=>state.bySymbol[k]).filter(Boolean);$('bubbleGrid').innerHTML=arr.length?arr.map(x=>`<article class="asset"><div class="asset-name">${assetName(x)}</div><div class="asset-price">${money(value(x),x.currency)}</div><div class="asset-unit">${x.timestamp_jalali?'ثبت: '+x.timestamp_jalali:'ثبت‌شده در منبع'} ${staleLabel(x)}</div></article>`).join(''):'<div class="statebox" style="grid-column:1/-1"><strong>داده حباب در دسترس نیست</strong>منبع برای این نمادها مقدار منتشر نکرده است.</div>'}
 function renderInsights(){const changes=state.items.map(x=>toNum(x.change_pct)).filter(n=>n!==null);const pos=changes.filter(n=>n>0).length,neg=changes.filter(n=>n<0).length,unch=changes.length-pos-neg;$('insights').innerHTML=`<div class="insight"><div class="insighticon">↗</div><div><strong>پراکندگی تغییرات ثبت‌شده</strong><span>${changes.length?`${fmt(pos)} دارایی با تغییر مثبت، ${fmt(neg)} با تغییر منفی و ${fmt(unch)} بدون تغییر ثبت‌شده.`:'درصد تغییر برای دارایی‌های فعلی موجود نیست.'}</span></div></div><div class="insight"><div class="insighticon">◷</div><div><strong>تازگی داده</strong><span>آخرین انتشار فایل قیمت: ${dateText(state.updatedAt)}. نرخ‌ها طبق برنامه منبع، حدود هر ۳۰ دقیقه منتشر می‌شوند.</span></div></div>`}
@@ -348,7 +413,25 @@ async function loadChart(symbol=state.currentChart){state.currentChart=symbol;$(
 try{let payload=state.historyCache[symbol];if(!payload){payload=await getJSON(meta.url||BASE+meta.file);state.historyCache[symbol]=payload}const all=Array.isArray(payload.data)?payload.data:[];const rows=filterHistory(all,state.range);drawChart(rows,{currency:meta.currency,history_published_at:meta.history_published_at})}catch(e){$('chartWrap').innerHTML=`<div class="statebox"><strong>دریافت تاریخچه ممکن نشد</strong>ارتباط با فایل آرشیو برقرار نشد. اتصال را بررسی و دوباره تلاش کن.</div>`;$('chartSummary').innerHTML='';$('chartMeta').textContent=String(e.message||e)}}
 function populateHistoryOptions(){const sel=$('chartSymbol');sel.innerHTML='';const ordered=[...state.historyIndex].filter(x=>x&&x.symbol).sort((a,b)=>String(a.category||'').localeCompare(String(b.category||''))||String(a.name_fa||a.symbol).localeCompare(String(b.name_fa||b.symbol),'fa'));const groups=new Map();ordered.forEach(meta=>{const label=groupName(meta.category);let group=groups.get(label);if(!group){group=document.createElement('optgroup');group.label=label;groups.set(label,group);sel.appendChild(group)}const opt=document.createElement('option');opt.value=meta.symbol;opt.textContent=meta.name_fa||meta.symbol;group.appendChild(opt)});if(!ordered.some(x=>x.symbol===state.currentChart)&&ordered.length)state.currentChart=ordered[0].symbol;sel.value=state.currentChart} 
 function renderAll(){renderFeatured();renderMarkets();renderBubbles();renderInsights();const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'}
-async function loadCurrent(){if(state.loading)return;state.loading=true;setStatus('',state.items.length?'در حال به‌روزرسانی':'در حال اتصال');try{const [latest,popular,index]=await Promise.all([getJSON(endpoints.latest),getJSON(endpoints.popular),getJSON(endpoints.historyIndex)]);const records=[];Object.values(latest?.data?.categories||{}).forEach(list=>{if(Array.isArray(list))records.push(...list)});const pop=Array.isArray(popular?.data)?popular.data:[];const map=new Map([...records,...pop].filter(x=>x?.symbol).map(x=>[x.symbol,x]));state.items=[...map.values()].filter(x=>value(x)!==null);state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at;state.historyIndex=Array.isArray(index?.data)?index.data:[];populateHistoryOptions();setStatus('live','متصل به داده بازار');$('updatedAt').textContent=dateText(state.updatedAt);renderAll();await loadChart(state.currentChart)}catch(e){setStatus('bad','قطع ارتباط');if(!state.items.length){$('featuredGrid').innerHTML='<div class="statebox" style="grid-column:1/-1"><strong>دریافت قیمت‌ها ناموفق بود</strong>اینترنت را بررسی کن و دکمه به‌روزرسانی را بزن.</div>';$('marketList').innerHTML='<div class="statebox"><strong>بازار در دسترس نیست</strong>اتصال به منبع عمومی برقرار نشد.</div>';$('chartWrap').innerHTML='<div class="statebox"><strong>نمودار بارگذاری نشد</strong>پس از برقراری اتصال دوباره تلاش کن.</div>'}}finally{state.loading=false}}
+async function loadGramPrice(){
+ if(state.bySymbol.GRAM_USD||state.bySymbol.TON_USD){renderFeatured();return}
+ try{
+  const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd&include_24hr_change=true',{mode:'cors',cache:'no-store'});
+  if(!r.ok)throw new Error('GRAM price unavailable');
+  const data=await r.json(),coin=data?.['the-open-network'];
+  if(!coin||!Number.isFinite(Number(coin.usd)))throw new Error('Invalid GRAM response');
+  state.bySymbol.GRAM_USD={symbol:'GRAM_USD',name_fa:'گرام (TON)',price:Number(coin.usd),currency:'USD',change_pct:Number(coin.usd_24h_change)||null,source:'coingecko',stale:false};
+  renderFeatured();
+  const gramCard=document.querySelector('[data-asset-symbol="GRAM_USD"] .asset-unit');
+  if(gramCard)gramCard.textContent='قیمت جهانی · دلار · CoinGecko';
+ }catch(e){
+  const gramCard=document.querySelector('[data-asset-symbol="GRAM_USD"] .asset-price');
+  if(gramCard)gramCard.textContent='فعلاً در دسترس نیست';
+  const unit=document.querySelector('[data-asset-symbol="GRAM_USD"] .asset-unit');
+  if(unit)unit.textContent='منبع قیمت پاسخ نداد';
+ }
+}
+async function loadCurrent(){if(state.loading)return;state.loading=true;setStatus('',state.items.length?'در حال به‌روزرسانی':'در حال اتصال');try{const [latest,popular,index]=await Promise.all([getJSON(endpoints.latest),getJSON(endpoints.popular),getJSON(endpoints.historyIndex)]);const records=[];Object.values(latest?.data?.categories||{}).forEach(list=>{if(Array.isArray(list))records.push(...list)});const pop=Array.isArray(popular?.data)?popular.data:[];const map=new Map([...records,...pop].filter(x=>x?.symbol).map(x=>[x.symbol,x]));state.items=[...map.values()].filter(x=>value(x)!==null);state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at;state.historyIndex=Array.isArray(index?.data)?index.data:[];populateHistoryOptions();setStatus('live','متصل به داده بازار');$('updatedAt').textContent=dateText(state.updatedAt);renderAll();loadGramPrice();await loadChart(state.currentChart)}catch(e){setStatus('bad','قطع ارتباط');if(!state.items.length){$('featuredGrid').innerHTML='<div class="statebox" style="grid-column:1/-1"><strong>دریافت قیمت‌ها ناموفق بود</strong>اینترنت را بررسی کن و دکمه به‌روزرسانی را بزن.</div>';$('marketList').innerHTML='<div class="statebox"><strong>بازار در دسترس نیست</strong>اتصال به منبع عمومی برقرار نشد.</div>';$('chartWrap').innerHTML='<div class="statebox"><strong>نمودار بارگذاری نشد</strong>پس از برقراری اتصال دوباره تلاش کن.</div>'}}finally{state.loading=false}}
 function calcInflation(){const raw=[$('amount').value,$('inflationRate').value,$('months').value];if(raw.some(v=>!String(v).trim())){$('inflationResult').textContent='—';$('inflationDetail').textContent='برای محاسبه، هر سه فیلد را تکمیل کن.';return}const [amount,rate,months]=raw.map(Number);if(!Number.isFinite(amount)||!Number.isFinite(rate)||!Number.isFinite(months)||amount<0||rate<0||months<0){$('inflationResult').textContent='ورودی نامعتبر';$('inflationDetail').textContent='هر سه مقدار باید عدد صفر یا بزرگ‌تر باشند.';return}const factor=Math.pow(1+rate/100,months/12),future=amount*factor;$('inflationResult').textContent=money(future,'IRT');$('inflationDetail').textContent=`افزایش برآوردی: ${money(future-amount,'IRT')} · رشد تجمعی ${fmt((factor-1)*100)}٪`}
 function nav(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));document.querySelectorAll('[data-quick-chart]').forEach(b=>b.addEventListener('click',()=>{const symbol=b.dataset.quickChart;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),80)}));$('refreshBtn').addEventListener('click',loadCurrent);$('marketSearch').addEventListener('input',()=>{state.marketLimit=120;renderMarkets()});$('categoryFilter').addEventListener('change',e=>{state.category=e.target.value;state.marketLimit=120;renderMarkets()});$('chartSymbol').addEventListener('change',e=>loadChart(e.target.value));$('rangeTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;state.range=b.dataset.range;document.querySelectorAll('#rangeTabs button').forEach(x=>x.classList.toggle('active',x===b));loadChart(state.currentChart)});$('calcInflation').addEventListener('click',calcInflation);['amount','inflationRate','months'].forEach(id=>$(id).addEventListener('input',calcInflation));$('bubbleType').addEventListener('change',()=>{const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'});$('openBubbleHistory').addEventListener('click',()=>{const map={COIN_EMAMI_BUBBLE_IRR:'COIN_EMAMI_BUBBLE_IRR',COIN_BAHAR_BUBBLE_IRR:'COIN_BAHAR_BUBBLE_IRR',COIN_HALF_BUBBLE_IRR:'COIN_HALF_BUBBLE_IRR',COIN_QUARTER_BUBBLE_IRR:'COIN_QUARTER_BUBBLE_IRR',COIN_GRAMI_BUBBLE_IRR:'COIN_GRAMI_BUBBLE_IRR'};const symbol=$('bubbleType').value;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);window.scrollTo({top:$('chartWrap').getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'})});
