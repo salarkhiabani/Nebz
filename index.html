@@ -172,7 +172,7 @@
     <section class="page active" id="page-market">
       <div class="page-heading"><div><div class="eyebrow">نمای کلی بازار</div><h1>نبض امروز</h1><div class="subcopy" id="lastUpdated">آخرین دریافت: —</div></div><div class="status-pill"><span class="status-dot"></span><span>بازار آزاد</span></div></div>
       <article class="hero-card">
-        <div class="hero-top"><span class="hero-label">دلار آمریکا · بازار آزاد</span><span class="source-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M17 7.5c0-1.6-2.2-2.5-5-2.5S7 6 7 7.5s1.5 2.4 5 3 5 1.4 5 3-2.2 3-5 3-5-.9-5-2.5"/></svg> TGJU FEED</span></div>
+        <div class="hero-top"><span class="hero-label">دلار آمریکا · بازار آزاد</span><span class="source-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M17 7.5c0-1.6-2.2-2.5-5-2.5S7 6 7 7.5s1.5 2.4 5 3 5 1.4 5 3-2.2 3-5 3-5-.9-5-2.5"/></svg> TABLOO DATA</span></div>
         <div class="hero-price" id="heroDollar">—</div><div class="hero-unit">تومان · هر دلار</div>
         <div class="hero-foot"><span class="hint">آخرین نرخ ثبت‌شده در منبع</span><span class="live-change neutral" id="heroDollarChange">—</span></div>
       </article>
@@ -243,7 +243,7 @@
         <div class="unit-toggle"><button class="active" data-unit="toman">تومان</button><button data-unit="rial">ریال</button></div>
       </div>
       <div class="currency-list" id="currencyList"><div class="empty-state"><div class="empty-icon">◌</div>برای دریافت نرخ‌ها، اتصال رایگان بازار را فعال کن.</div></div>
-      <div class="refresh-note" id="currencyRefreshNote">به‌روزرسانی خودکار هر ۳۰ ثانیه</div>
+      <div class="refresh-note" id="currencyRefreshNote">دادهٔ منبع تقریباً هر ۳۰ دقیقه منتشر می‌شود؛ دریافت مجدد هر ۵ دقیقه</div>
       <div class="footnote">همه نرخ‌ها مطابق واحدی است که TGJU برای نماد مربوطه منتشر می‌کند. نرخ ین ژاپن در فید ممکن است برای ۱۰۰ ین درج شود.</div>
     </section>
   </main>
@@ -259,9 +259,10 @@
     (() => {
       'use strict';
       const $ = (id) => document.getElementById(id);
-      // پس از ساخت Cloudflare Worker، آدرس آن را در خط زیر جایگزین کن.
-      const RATES_API = 'https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/api/rates';
-      const state = { current: {}, receivedAt: null, stale: false, error: null, unit: 'toman', activeCalc: 'inflation', page: 'market', requestInFlight: false };
+      // Tabloo public static JSON API — no server, no API key, browser CORS enabled.
+      const TABLOO_POPULAR = 'https://raw.githubusercontent.com/hidevs/tabloo/main/data/popular.json';
+      const TABLOO_LATEST = 'https://raw.githubusercontent.com/hidevs/tabloo/main/data/latest-toman.json';
+      const state = { current: {}, currencyItems: [], receivedAt: null, stale: false, error: null, unit: 'toman', activeCalc: 'inflation', page: 'market', requestInFlight: false };
       const currencyNames = {
         price_dollar_rl: ['دلار آمریکا','USD'], price_eur: ['یورو','EUR'], price_gbp: ['پوند انگلیس','GBP'],
         price_aed: ['درهم امارات','AED'], price_try: ['لیر ترکیه','TRY'], price_cad: ['دلار کانادا','CAD'],
@@ -280,13 +281,13 @@
         nim:{ name:'نیم سکه', weight:4.0665 }, rob:{ name:'ربع سکه', weight:2.03325 }, gerami:{ name:'سکه گرمی', weight:1.01 }
       };
       const assetMap = {
-        usd: { keys:['price_dollar_rl','usd'], name:'دلار آمریکا', code:'USD', divisor:10 },
-        eur: { keys:['price_eur'], name:'یورو', code:'EUR', divisor:10 },
-        aed: { keys:['price_aed'], name:'درهم امارات', code:'AED', divisor:10 },
-        gbp: { keys:['price_gbp'], name:'پوند انگلیس', code:'GBP', divisor:10 },
-        gold: { keys:['geram18','gold18'], name:'طلای ۱۸ عیار', code:'۱۸K', divisor:10 },
-        coin: { keys:['sekee'], name:'سکه امامی', code:'EMAMI', divisor:10 },
-        ounce: { keys:['ons'], name:'اونس جهانی طلا', code:'XAU', divisor:1 }
+        usd: { keys:['USD_IRR_FREE'], name:'دلار آمریکا', code:'USD', divisor:1 },
+        eur: { keys:['EUR_IRR_FREE'], name:'یورو', code:'EUR', divisor:1 },
+        aed: { keys:['AED_IRR_FREE','AED_IRR'], name:'درهم امارات', code:'AED', divisor:1 },
+        gbp: { keys:['GBP_IRR_FREE'], name:'پوند انگلیس', code:'GBP', divisor:1 },
+        gold: { keys:['GOLD_18K_IRR'], name:'طلای ۱۸ عیار', code:'۱۸K', divisor:1 },
+        coin: { keys:['COIN_EMAMI_IRR'], name:'سکه امامی', code:'EMAMI', divisor:1 },
+        ounce: { keys:['ONS','XAU_USD','GOLD_OUNCE_USD'], name:'اونس جهانی طلا', code:'XAU', divisor:1 }
       };
       const fmt = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
       const fmtLatin = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('en-US', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
@@ -303,22 +304,16 @@
       }
       function rawPrice(keys) {
         const x = item(keys); if (!x) return NaN;
-        const value = typeof x === 'number' ? x : (x.p ?? x.price?.value ?? x.price ?? x.value);
-        return parseNum(value);
+        return parseNum(typeof x === 'number' ? x : x.price);
       }
-      function marketValue(keys, divisor=10) {
+      function marketValue(keys, divisor=1) {
         const n = rawPrice(keys); return Number.isFinite(n) ? n / divisor : NaN;
       }
       function changePercent(keys) {
-        const x = item(keys); if (!x) return NaN;
-        return parseNum(x.dp ?? x.change_percent ?? x.change?.percent);
+        const x = item(keys); return x ? parseNum(x.change_pct) : NaN;
       }
       function signedChange(keys) {
-        const x = item(keys); if (!x) return NaN;
-        let d = parseNum(x.d ?? x.change?.amount?.value ?? x.change);
-        // The raw TGJU feed uses dt as the signed direction; mapped API alternatives may return signed values.
-        if (Number.isFinite(d) && x.dt && /کاهش|منفی|low|down/i.test(String(x.dt))) d = -Math.abs(d);
-        return d;
+        const x = item(keys); return x ? parseNum(x.change) : NaN;
       }
       function displayRate(keys, divisor=10, unit=state.unit) {
         const v = marketValue(keys, divisor);
@@ -346,9 +341,9 @@
         clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
       }
       function updateMarket() {
-        const dollar = marketValue(assetMap.usd.keys,10);
-        const gold = marketValue(assetMap.gold.keys,10);
-        const coin = marketValue(assetMap.coin.keys,10);
+        const dollar = marketValue(assetMap.usd.keys,1);
+        const gold = marketValue(assetMap.gold.keys,1);
+        const coin = marketValue(assetMap.coin.keys,1);
         $('heroDollar').textContent = fmt(dollar);
         $('heroDollarChange').textContent = signedLabel(assetMap.usd.keys);
         $('heroDollarChange').className = `live-change ${signedClass(assetMap.usd.keys)}`;
@@ -364,32 +359,29 @@
         recalcBubbles();
       }
       function buildCurrencies() {
-        const keys = Object.keys(state.current || {}).filter(k => /^price_/i.test(k));
-        keys.sort((a,b) => (currencyNames[a]?.[0] || a).localeCompare(currencyNames[b]?.[0] || b,'fa'));
+        const items = [...(state.currencyItems || [])].sort((a,b) => String(a.name_fa || a.symbol).localeCompare(String(b.name_fa || b.symbol),'fa'));
         const search = ($('currencySearch').value || '').trim().toLowerCase();
-        const filtered = keys.filter(k => {
-          const info = currencyNames[k] || [k.replace(/^price_/,'').replace(/_/g,' '),k.replace(/^price_/,'').toUpperCase()];
-          return `${info[0]} ${info[1]} ${k}`.toLowerCase().includes(search);
-        });
-        $('currencyCount').textContent = `${fmt(filtered.length)} نماد از ${fmt(keys.length)} نرخ ارزی موجود در فید`;
+        const filtered = items.filter(x => `${x.name_fa || ''} ${x.name_en || ''} ${x.symbol}`.toLowerCase().includes(search));
+        $('currencyCount').textContent = `${fmt(filtered.length)} نماد از ${fmt(items.length)} نرخ ارزی موجود در فید`;
         if (!filtered.length) {
-          $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div>${keys.length ? 'موردی مطابق جست‌وجو پیدا نشد.' : 'در داده دریافتی، نماد ارزی با پیشوند price_ پیدا نشد.'}</div>`; return;
+          $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div>${items.length ? 'موردی مطابق جست‌وجو پیدا نشد.' : 'فهرست ارزها در داده دریافتی موجود نیست.'}</div>`; return;
         }
-        $('currencyList').innerHTML = filtered.map(k => {
-          const info = currencyNames[k] || [`ارز ${k.replace(/^price_/,'').replace(/_/g,' ')}`, k.replace(/^price_/,'').toUpperCase()];
-          const divisor = 10; // TGJU reports JPY per 100 yen in Rial; divide by 10 for Toman.
-          const value = marketValue([k],divisor);
+        $('currencyList').innerHTML = filtered.map(x => {
+          const value = parseNum(x.price);
           const display = state.unit === 'rial' ? fmt(value*10) : fmt(value);
-          const suffix = k === 'price_jpy' ? (state.unit==='rial'?'ریال / ۱۰۰ ین':'تومان / ۱۰۰ ین') : (state.unit==='rial'?'ریال':'تومان');
-          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${info[1].slice(0,2)}</span><div><div class="asset-name">${info[0]}</div><div class="asset-code">${info[1]}</div></div></div><div class="asset-right"><div class="asset-price">${display}</div><div class="asset-change ${signedClass([k])}">${signedLabel([k])} · ${suffix}</div></div></div>`;
+          const suffix = state.unit === 'rial' ? 'ریال' : 'تومان';
+          const delta = parseNum(x.change_pct);
+          const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral';
+          const sign = delta > 0 ? '+' : '';
+          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${String(x.symbol).slice(0,2)}</span><div><div class="asset-name">${x.name_fa || x.symbol}</div><div class="asset-code">${x.symbol}</div></div></div><div class="asset-right"><div class="asset-price">${Number.isFinite(value)?display:'—'}</div><div class="asset-change ${cls}">${Number.isFinite(delta)?sign+fmtLatin(delta,2)+'%':'—'} · ${suffix}</div></div></div>`;
         }).join('');
       }
       function recalcBubbles() {
-        const usd = marketValue(assetMap.usd.keys,10);
-        const gold18 = marketValue(assetMap.gold.keys,10);
+        const usd = marketValue(assetMap.usd.keys,1);
+        const gold18 = marketValue(assetMap.gold.keys,1);
         const ounce = marketValue(assetMap.ounce.keys,1);
         const coinKey = $('coinType')?.value || 'sekee';
-        const coinMarket = marketValue([coinKey],10);
+        const coinMarket = marketValue([coinKey],1);
         const fairGold = Number.isFinite(usd) && Number.isFinite(ounce) ? ounce * usd / 31.1034768 * .75 : NaN;
         const goldGap = gold18 - fairGold;
         $('goldMarketPrice').textContent = money(gold18);
@@ -411,27 +403,51 @@
       async function fetchRates(force=false) {
         if (state.requestInFlight) return;
         state.requestInFlight = true;
-        if (!Object.keys(state.current).length) setStatus('', 'در حال اتصال');
+        if (!Object.keys(state.current).length) setStatus('', 'در حال اتصال به Tabloo');
         try {
-          if (RATES_API.includes('YOUR-WORKER-NAME')) throw new Error('ابتدا اتصال رایگان نرخ‌ها را طبق راهنما فعال کن.');
-          const response = await fetch(`${RATES_API}${force?'?fresh=1':''}`, { cache:'no-store', headers:{'Accept':'application/json'} });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const payload = await response.json();
-          const current = payload.current || payload.data?.current || payload.data || {};
-          if (!current || typeof current !== 'object' || !Object.keys(current).length) throw new Error('Empty rates payload');
-          state.current = current; state.receivedAt = payload.receivedAt || new Date().toISOString(); state.stale = Boolean(payload.stale); state.error = null;
-          setStatus(state.stale ? 'stale' : 'live', state.stale ? 'داده ذخیره‌شده' : 'متصل به TGJU');
-          $('currencyRefreshNote').textContent = state.stale ? 'ارتباط با منبع قطع است؛ آخرین داده ذخیره‌شده نمایش داده می‌شود.' : 'به‌روزرسانی خودکار هر ۳۰ ثانیه';
+          const cacheBust = force ? `?t=${Date.now()}` : '';
+          const [popularResponse, latestResponse] = await Promise.all([
+            fetch(TABLOO_POPULAR + cacheBust, { cache: force ? 'no-store' : 'default' }),
+            fetch(TABLOO_LATEST + cacheBust, { cache: force ? 'no-store' : 'default' })
+          ]);
+          if (!popularResponse.ok || !latestResponse.ok) throw new Error(`Tabloo HTTP ${popularResponse.status}/${latestResponse.status}`);
+          const [popularPayload, latestPayload] = await Promise.all([popularResponse.json(), latestResponse.json()]);
+          const all = [];
+          const categories = latestPayload?.data?.categories || {};
+          Object.values(categories).forEach(list => { if (Array.isArray(list)) all.push(...list); });
+          const popular = Array.isArray(popularPayload?.data) ? popularPayload.data : [];
+          const bySymbol = new Map([...all, ...popular].map(x => [x.symbol, x]));
+          const required = ['USD_IRR_FREE','EUR_IRR_FREE','GBP_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR'];
+          required.forEach(symbol => { const p = popular.find(x => x.symbol === symbol); if (p) bySymbol.set(symbol,p); });
+          state.current = Object.fromEntries([...bySymbol.entries()]);
+          // Compatibility aliases used by the existing coin calculator.
+          const aliases = { sekee:'COIN_EMAMI_IRR', sekeb:'COIN_BAHAR_IRR', nim:'COIN_HALF_IRR', rob:'COIN_QUARTER_IRR', gerami:'COIN_GRAMI_IRR', geram18:'GOLD_18K_IRR', gold18:'GOLD_18K_IRR' };
+          Object.entries(aliases).forEach(([alias,symbol]) => { if (bySymbol.has(symbol)) state.current[alias] = bySymbol.get(symbol); });
+          const ounce = [...bySymbol.values()].find(x => x && (x.symbol === 'ONS' || /اونس جهانی|gold ounce/i.test(String(x.name_fa || '')+' '+String(x.name_en || ''))));
+          if (ounce) state.current.ons = ounce;
+          state.currencyItems = (categories.currency || []).filter(x => x && x.price != null && x.currency === 'IRT');
+          // Include popular FX symbols if the latest full file omits them.
+          popular.filter(x => x.category === 'currency' && x.price != null).forEach(x => {
+            if (!state.currencyItems.some(y => y.symbol === x.symbol)) state.currencyItems.push(x);
+          });
+          const meta = latestPayload?.data?.generated_at || popularPayload?.meta?.published_at || new Date().toISOString();
+          state.receivedAt = meta;
+          const keySymbols = ['USD_IRR_FREE','EUR_IRR_FREE','GBP_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR'];
+          const keyItems = keySymbols.map(k => bySymbol.get(k)).filter(Boolean);
+          state.stale = keyItems.some(x => x.stale === true) || state.currencyItems.some(x => x.stale === true);
+          state.error = null;
+          const age = Math.max(0, Date.now() - new Date(meta).getTime());
+          const ageText = Number.isFinite(age) ? `${Math.floor(age/60000)} دقیقه پیش` : 'زمان نامشخص';
+          setStatus(state.stale ? 'stale' : 'live', state.stale ? 'برخی نرخ‌ها قدیمی‌اند' : 'متصل به Tabloo');
+          $('currencyRefreshNote').textContent = `منبع: Tabloo · انتشار اسنپ‌شات تقریباً هر ۳۰ دقیقه · ${ageText}`;
           updateMarket(); buildCurrencies();
         } catch (error) {
           state.error = error;
           setStatus('stale', Object.keys(state.current).length ? 'اتصال ناپایدار' : 'بدون اتصال');
           if (!Object.keys(state.current).length) {
-            $('marketAssets').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>اتصال به سرویس نرخ برقرار نشد.<br><span style="font-size:9px">پس از راه‌اندازی سرور پروژه، دوباره تلاش کن.</span></div>`;
-            $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>نرخ زنده در دسترس نیست.<br>آدرس اتصال رایگان TGJU را در تنظیمات پروژه وارد کن.</div>`;
-          } else {
-            toast('اتصال به TGJU برقرار نشد؛ آخرین داده نمایش داده می‌شود.');
-          }
+            $('marketAssets').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>اتصال به منبع عمومی Tabloo برقرار نشد.<br><span style="font-size:9px">اتصال اینترنت را بررسی و دوباره تلاش کن.</span></div>`;
+            $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>نرخ‌ها فعلاً در دسترس نیستند.</div>`;
+          } else toast('اتصال به Tabloo برقرار نشد؛ آخرین داده نمایش داده می‌شود.');
         } finally { state.requestInFlight = false; }
       }
       function showPage(name) {
@@ -480,7 +496,7 @@
         if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#090f1d'); tg.setBackgroundColor?.('#090f1d'); tg.enableClosingConfirmation?.(); }
       } catch (_) { /* Browser preview: Telegram bridge is optional. */ }
       fetchRates();
-      setInterval(() => fetchRates(), 30000);
+      setInterval(() => fetchRates(), 300000);
     })();
   </script>
 </body>
