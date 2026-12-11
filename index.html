@@ -235,8 +235,11 @@ button.ripple-host{position:relative;overflow:hidden;isolation:isolate}
 #ambientParticles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
 .ambient-particle{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(238,216,159,.6);box-shadow:0 0 9px rgba(229,196,110,.38);opacity:0;animation:particle-drift var(--duration,18s) linear infinite;animation-delay:var(--delay,0s)}
 @keyframes particle-drift{0%{transform:translate3d(0,12vh,0) scale(.7);opacity:0}12%{opacity:var(--opacity,.35)}82%{opacity:var(--opacity,.35)}100%{transform:translate3d(var(--dx,20px),-110vh,0) scale(1.15);opacity:0}}
-.asset-sparkline{position:absolute;inset:auto 0 0;width:100%;height:62%;z-index:0;opacity:.22;pointer-events:none;overflow:visible}
-.asset-sparkline path{fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.asset-sparkline{position:absolute;inset:auto 0 0;width:100%;height:76%;z-index:0;opacity:.52;pointer-events:none;overflow:visible}
+.asset-sparkline path{fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.asset-sparkline .spark-area{stroke:none;opacity:.22}
+.asset-sparkline .spark-line{opacity:.48;stroke-width:1.35}
+.asset-button.has-sparkline{background-color:transparent;background-image:linear-gradient(145deg,rgba(24,43,59,.84),rgba(12,25,38,.9))}
 .asset-button>*:not(.asset-sparkline){position:relative;z-index:1}
 .asset-button.has-sparkline{background-image:linear-gradient(145deg,rgba(24,43,59,.84),rgba(12,25,38,.9))}
 @media(prefers-reduced-motion:reduce){
@@ -502,7 +505,7 @@ function renderFeatured(){
   const price=x?(isCrypto?cryptoFeaturedPrice(x):`<div class="asset-price">${money(value(x),x.currency)}</div>`):(['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?`<div class="asset-price">${state.cryptoError?'داده دریافت نشد':'در حال دریافت…'}</div>`:'<div class="asset-price">در انتظار داده</div>');
   const unit=x&&isCrypto?cryptoSourceLine(x):(x?(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان'):(state.cryptoError&&['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?'خطای دریافت رمزارز':'منبع قیمت در حال بررسی'));
   const spark=state.cryptoSparklines[d.key];
-  const sparkSvg=spark&&spark.path?`<svg class="asset-sparkline" viewBox="0 0 220 70" preserveAspectRatio="none" aria-hidden="true"><path d="${spark.path}" stroke="${spark.color}"/></svg>`:'';
+  const sparkSvg=spark&&spark.path?`<svg class="asset-sparkline" viewBox="0 0 220 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill-${d.key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${spark.color}" stop-opacity=".24"/><stop offset="100%" stop-color="${spark.color}" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="${spark.area}" fill="url(#sparkFill-${d.key})"/><path class="spark-line" d="${spark.path}" stroke="${spark.color}"/></svg>`:'';
   return `<button type="button" class="asset asset-button ${spark?'has-sparkline':''}" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
    ${sparkSvg}
    <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?(isCrypto?cryptoChangeHTML(x):changeHTML(x)):'<span class="change neutral">—</span>'}</div>
@@ -543,9 +546,41 @@ async function loadFeaturedCryptoSparklines(){
   }).filter(p=>Number.isFinite(p.v)&&p.v>0).slice(-48);
   if(points.length<4)return;
   const vals=points.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.abs(max)*.0001||1;
-  const path=vals.map((v,i)=>`${i?'L':'M'}${(i/(vals.length-1)*220).toFixed(2)} ${(62-(v-min)/span*52).toFixed(2)}`).join(' ');
+  const coords=vals.map((v,i)=>({x:(i/(vals.length-1)*220),y:(60-(v-min)/span*43)}));
+  const path=coords.map((pt,i)=>`${i?'L':'M'}${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+  const area=path+` L 220 70 L 0 70 Z`;
   const up=vals[vals.length-1]>=vals[0];
-  state.cryptoSparklines[d.key]={path,color:up?'#b7d77a':'#e78c83',points:points.length};
+  state.cryptoSparklines[d.key]={path,area,color:up?'#b7d77a':'#e78c83',points:points.length};
+ }));
+ renderFeatured();
+}
+
+ 
+async function loadLocalFeaturedSparklines(){
+ const defs=[
+  {key:'USD_IRR_FREE',symbol:'USD_IRR_FREE'},
+  {key:'EUR_IRR_FREE',symbol:'EUR_IRR_FREE'},
+  {key:'GOLD_18K_IRR',symbol:'GOLD_18K_IRR'}
+ ];
+ await Promise.allSettled(defs.map(async d=>{
+  if(state.cryptoSparklines[d.key])return;
+  const meta=state.historyIndex.find(x=>x?.symbol===d.symbol);
+  if(!meta)return;
+  const payload=await getJSON(meta.url||BASE+meta.file);
+  const rows=Array.isArray(payload?.data)?payload.data:[];
+  if(rows.length<4)return;
+  const normalized=rows.map(r=>({t:new Date(r.t||r.date||r.timestamp).getTime(),v:toNum(r.close)}))
+   .filter(r=>Number.isFinite(r.t)&&r.v!==null&&r.v>0).sort((a,b)=>a.t-b.t);
+  if(normalized.length<4)return;
+  const end=normalized[normalized.length-1].t;
+  const points=normalized.filter(r=>r.t>=end-24*60*60*1000);
+  if(points.length<4)return;
+  const vals=points.map(r=>r.v),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.abs(max)*.0001||1;
+  const coords=vals.map((v,i)=>({x:i/(vals.length-1)*220,y:60-(v-min)/span*43}));
+  const path=coords.map((pt,i)=>`${i?'L':'M'}${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+  const area=path+' L 220 70 L 0 70 Z';
+  const up=vals[vals.length-1]>=vals[0];
+  state.cryptoSparklines[d.key]={path,area,color:up?'#b7d77a':'#e78c83',points:points.length};
  }));
  renderFeatured();
 }
@@ -598,6 +633,7 @@ function initMarketCategoryFilters(){
 
 
 function renderMarkets(){
+ initMarketCategoryFilters();
  const q=$('marketSearch').value.trim().toLocaleLowerCase('fa');
  // Apply the selected category to the complete data set before search and pagination.
  const filtered=state.items.filter(x=>{
@@ -1088,7 +1124,7 @@ async function loadCurrent(){
   $('updatedAt').textContent=dateText(state.updatedAt);
   renderAll();
   await Promise.allSettled([loadTopCryptos(),loadLocal24hChanges()]);
-  await loadFeaturedCryptoSparklines();
+  await Promise.allSettled([loadFeaturedCryptoSparklines(),loadLocalFeaturedSparklines()]);
   await loadChart(state.currentChart);
  }catch(e){
   setStatus('bad','قطع ارتباط');
