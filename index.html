@@ -15,7 +15,7 @@
 .hero{position:relative;overflow:hidden;border:1px solid rgba(232,196,119,.25);border-radius:26px;padding:22px;background:linear-gradient(120deg,rgba(24,49,76,.97),rgba(9,24,43,.96));box-shadow:var(--shadow);margin-bottom:16px}.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #e8c47720;border-radius:50%;left:-95px;top:-145px;box-shadow:0 0 0 25px #e8c47708,0 0 0 55px #e8c47706}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1px}.herohead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:relative;z-index:1}.hero h1{font-size:clamp(22px,5vw,34px);line-height:1.55;margin:7px 0 5px;max-width:600px}.hero p{color:#b4c3d6;font-size:12px;line-height:1.9;margin:0;max-width:520px}.heroaction{border:1px solid #e8c47788;background:linear-gradient(130deg,#f3d996,#c99b4d);color:#182438;border-radius:14px;padding:11px 15px;font-weight:800;white-space:nowrap;position:relative;z-index:2;font-size:11px}.herofoot{display:flex;gap:20px;flex-wrap:wrap;margin-top:19px;position:relative;z-index:1}.hero-stat{min-width:105px}.hero-stat small{display:block;color:#aabbd0;font-size:10px}.hero-stat strong{font-size:15px;display:block;margin-top:4px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:25px 2px 12px}.sectionhead h2{font-size:16px;margin:0}.sectionhead p{font-size:10px;color:var(--muted);margin:4px 0 0}.linkbtn{border:0;background:none;color:var(--gold);font-size:11px;padding:7px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.asset{background:linear-gradient(145deg,#142943,#0d1d32);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0;position:relative;overflow:hidden}.asset:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(transparent,var(--gold),transparent);opacity:.5}.asset-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.asset-icon{width:31px;height:31px;border-radius:11px;background:#e8c47716;color:var(--gold);display:grid;place-items:center;font-weight:800}.asset-name{font-size:11px;color:#c5d2e2;margin-top:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.asset-price{font-size:clamp(14px,2.4vw,19px);font-weight:800;margin-top:5px;letter-spacing:-.3px;white-space:nowrap}.asset-unit{font-size:9px;color:var(--muted);margin-top:3px}.change{font-size:9px;font-weight:700;white-space:nowrap}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--muted)}
 .panel{background:linear-gradient(145deg,rgba(18,39,64,.96),rgba(10,26,45,.96));border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:0 8px 26px #0002}.chart-panel{margin-bottom:13px}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chart-head strong{font-size:14px}.chart-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.chart-select,.select{background:#09192b;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 10px;font-size:11px;max-width:100%}.range-tabs{display:flex;gap:3px;background:#081729;padding:3px;border-radius:10px}.range-tabs button{border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:8px;font-size:10px}.range-tabs button.active{background:#29415e;color:#fff}.chart-summary{display:flex;gap:18px;flex-wrap:wrap;margin-top:13px}.chart-summary div{min-width:72px}.chart-summary small{display:block;color:var(--muted);font-size:9px}.chart-summary strong{display:block;font-size:12px;margin-top:3px}.chart-wrap{height:220px;margin-top:10px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(180deg,#1d3b5a35,transparent)}.chart-wrap svg{width:100%;height:100%;display:block;touch-action:pan-y}.chart-tip{position:absolute;top:8px;right:8px;padding:7px 9px;border-radius:10px;background:#081629eF;border:1px solid var(--line);font-size:10px;color:var(--text);pointer-events:none;display:none}.chart-meta{font-size:9px;color:var(--muted);margin-top:8px;line-height:1.8}.market-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.insights{display:grid;gap:9px}.insight{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:14px;background:#0b1c30}.insighticon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#e8c47718;color:var(--gold);flex:none}.insight strong{display:block;font-size:11px}.insight span{display:block;color:var(--muted);font-size:9px;line-height:1.8;margin-top:4px}
-.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.search{flex:1;min-width:0;background:#09192b;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:11px 13px;font-size:12px}.list{display:grid;gap:7px}.rowitem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px;border:1px solid var(--line);background:#0d2036;border-radius:13px}.rowname{font-size:11px;font-weight:700}.rowsub{font-size:9px;color:var(--muted);margin-top:3px}.rowprice{text-align:left;font-size:11px;font-weight:700;white-space:nowrap}.rowchange{font-size:9px;text-align:left;white-space:nowrap}
+.toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px;width:100%}.search{display:block;width:100%;min-width:0;background:#09192b;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:12px 14px;font-size:16px;line-height:1.5;direction:rtl}.market-filter-bar{width:100%;display:flex;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 1px 10px;margin:0;scrollbar-width:none}.list{display:grid;gap:7px}.rowitem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px;border:1px solid var(--line);background:#0d2036;border-radius:13px}.rowname{font-size:11px;font-weight:700}.rowsub{font-size:9px;color:var(--muted);margin-top:3px}.rowprice{text-align:left;font-size:11px;font-weight:700;white-space:nowrap}.rowchange{font-size:9px;text-align:left;white-space:nowrap}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.toolcard{padding:16px;border-radius:18px;background:linear-gradient(145deg,#172e49,#0c1d32);border:1px solid var(--line);text-align:right;color:var(--text);min-height:118px}.toolcard .symbol{font-size:22px;color:var(--gold)}.toolcard strong{display:block;font-size:12px;margin:9px 0 4px}.toolcard span{font-size:9px;color:var(--muted);line-height:1.7}
 .page{display:none}.page.active{display:block}.nav{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#081629ed;backdrop-filter:blur(20px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px}.nav button{flex:1;max-width:180px;border:0;background:transparent;color:var(--muted);border-radius:13px;padding:8px 5px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav button b{font-size:17px;font-weight:500}.nav button.active{color:var(--gold);background:#e8c47712}
 .calcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.calcbox h3{margin:0 0 5px;font-size:14px}.calcbox p{margin:0 0 13px;color:var(--muted);font-size:10px;line-height:1.8}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:10px;color:#c7d4e4}.field input,.field select{width:100%;background:#08192b;border:1px solid #38506b;color:#fff;border-radius:12px;padding:11px;direction:rtl;font-size:12px}.result{border:1px solid #e8c47740;background:#e8c4770c;border-radius:14px;padding:12px;margin-top:12px}.result small{color:var(--muted);font-size:9px}.result strong{display:block;color:var(--gold);font-size:18px;margin-top:5px}.primary{width:100%;border:0;border-radius:12px;background:linear-gradient(130deg,#f1d58f,#c79543);color:#17253a;padding:11px;font-weight:800;margin-top:8px;font-size:11px}.secondary{border:1px solid var(--line);background:#132a44;color:var(--text);border-radius:12px;padding:9px 12px;font-size:11px}
@@ -215,6 +215,10 @@ body.menu-open{overflow:hidden}
 .market-filter.active{color:var(--text,#fff);background:rgba(211,174,99,.16);border-color:rgba(211,174,99,.55);box-shadow:inset 0 0 0 1px rgba(211,174,99,.08)}
 .market-filter-empty{padding:18px;text-align:center;color:var(--muted,#aaa)}
 
+
+/* Keep iOS Safari and Telegram WebView from zooming the page on input focus. */
+input,textarea,select{font-size:16px!important}
+input[type="checkbox"],input[type="radio"]{font-size:initial!important}
 </style>
 </head>
 <body>
@@ -345,7 +349,7 @@ body.menu-open{overflow:hidden}
 </section>
 <section class="page" id="page-markets">
  <div class="sectionhead"><div><h2>همه بازارها</h2><p>دارایی‌های منتخب بازار ایران · فهرست رمزارزهای CoinLore با اولویت حجم معاملات</p></div></div>
- <div class="toolbar"><input class="search" id="marketSearch" placeholder="جست‌وجوی دلار، طلا، سکه، بیت‌کوین..." aria-label="جست‌وجوی بازار"><div class="market-filter-bar" id="marketCategoryFilters" role="group" aria-label="دسته‌بندی بازارها">
+ <div class="toolbar"><input class="search" id="marketSearch" type="search" autocomplete="off" placeholder="جست‌وجوی دلار، طلا، سکه، بیت‌کوین..." aria-label="جست‌وجوی بازار"><div class="market-filter-bar" id="marketCategoryFilters" role="group" aria-label="دسته‌بندی بازارها">
   <button type="button" class="market-filter active" data-market-filter="all" aria-pressed="true">همه</button>
   <button type="button" class="market-filter" data-market-filter="currency" aria-pressed="false">ارز</button>
   <button type="button" class="market-filter" data-market-filter="gold_coin" aria-pressed="false">طلا و سکه</button>
@@ -516,30 +520,6 @@ function marketCategoryOf(item){
  if(['energy','commodity'].includes(cat)||group==='commodity'||/OIL|GAS|BRENT|WTI|WHEAT|CORN|SUGAR|COFFEE|OIL|نفت|گاز|گندم|ذرت|شکر/.test(symbol+' '+name))return 'energy';
  return 'energy';
 }
-function applyMarketCategoryFilter(){
- const rows=document.querySelectorAll('#marketList .rowitem');
- let shown=0;
- rows.forEach(row=>{
-  const cat=row.dataset.marketCategory||'energy';
-  const visible=activeMarketCategory==='all'||cat===activeMarketCategory;
-  row.hidden=!visible;
-  if(visible)shown++;
- });
- let empty=$('marketFilterEmpty');
- if(!empty){
-  empty=document.createElement('div');
-  empty.id='marketFilterEmpty';
-  empty.className='statebox market-filter-empty';
-  empty.textContent='در این دسته‌بندی دارایی‌ای برای نمایش وجود ندارد.';
-  $('marketList')?.appendChild(empty);
- }
- empty.hidden=shown>0;
- document.querySelectorAll('[data-market-filter]').forEach(button=>{
-  const active=button.dataset.marketFilter===activeMarketCategory;
-  button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',active?'true':'false');
- });
-}
 function initMarketCategoryFilters(){
  const bar=$('marketCategoryFilters');
  if(!bar||bar.dataset.bound==='1')return;
@@ -548,23 +528,29 @@ function initMarketCategoryFilters(){
   const button=event.target.closest('[data-market-filter]');
   if(!button)return;
   activeMarketCategory=button.dataset.marketFilter||'all';
-  applyMarketCategoryFilter();
+  state.marketLimit=120;
+  renderMarkets();
  });
 }
 
 
 function renderMarkets(){
  const q=$('marketSearch').value.trim().toLocaleLowerCase('fa');
- const filtered=state.items.filter(x=>
-  (state.category==='all'||categoryOf(x)===state.category)&&
-  (`${assetName(x)} ${x.symbol}`).toLocaleLowerCase('fa').includes(q)
- );
+ // Apply the selected category to the complete data set before search and pagination.
+ const filtered=state.items.filter(x=>{
+  const categoryMatch=activeMarketCategory==='all'||marketCategoryOf(x)===activeMarketCategory;
+  const haystack=`${assetName(x)} ${x.ticker||''} ${x.symbol||''}`.toLocaleLowerCase('fa');
+  return categoryMatch&&haystack.includes(q);
+ });
  const visible=filtered.slice(0,state.marketLimit);
  $('marketList').innerHTML=filtered.length?visible.map(x=>`<div class="rowitem" data-market-category="${marketCategoryOf(x)}"><div><div class="rowname">${assetName(x)}</div><div class="rowsub">${x.ticker||x.symbol} · ${groupName(categoryOf(x))}${categoryOf(x)==='crypto'&&x.iran_source?' · Iran Market Data / '+String(x.iran_source).toUpperCase():''} ${x.stale?'· قدیمی':Array.isArray(x.quality)&&x.quality.length?'· هشدار کیفیت':''}</div></div>${categoryOf(x)==='crypto'?cryptoMarketPrice(x):`<div class="rowprice">${money(value(x),x.currency)}</div>`}<div class="rowchange">${categoryOf(x)==='crypto'?cryptoChangeHTML(x):changeHTML(x)}</div></div>`).join('')+(filtered.length>visible.length?`<button class="secondary" id="loadMoreMarkets" style="width:100%;margin-top:8px">نمایش ${fmt(Math.min(120,filtered.length-visible.length))} دارایی دیگر · ${fmt(filtered.length-visible.length)} باقی‌مانده</button>`:''):'<div class="statebox"><strong>دارایی پیدا نشد</strong>عبارت جست‌وجو یا گروه انتخابی را تغییر بده.</div>';
  const more=$('loadMoreMarkets');
  if(more)more.addEventListener('click',()=>{state.marketLimit+=120;renderMarkets()});
- initMarketCategoryFilters();
- applyMarketCategoryFilter();
+ document.querySelectorAll('[data-market-filter]').forEach(button=>{
+  const active=button.dataset.marketFilter===activeMarketCategory;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',active?'true':'false');
+ });
 }
 function renderBubbles(){
  const keys=['COIN_EMAMI_BUBBLE_IRR','COIN_BAHAR_BUBBLE_IRR','COIN_HALF_BUBBLE_IRR','COIN_QUARTER_BUBBLE_IRR','COIN_GRAMI_BUBBLE_IRR'];
