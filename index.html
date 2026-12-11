@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081426">
-<meta name="description" content="نبض بازار؛ قیمت ارز، طلا، سکه، رمزارز و نمودار تاریخی واقعی بازار">
+<meta name="description" content="NEBZ 1.0.1؛ نبض بازار با قیمت‌های منتخب، موشن‌های پویا و نمودار واقعی ۲۴ ساعته رمزارزها">
 <title>نبض بازار | NEBZ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -219,6 +219,32 @@ body.menu-open{overflow:hidden}
 /* Keep iOS Safari and Telegram WebView from zooming the page on input focus. */
 input,textarea,select{font-size:16px!important}
 input[type="checkbox"],input[type="radio"]{font-size:initial!important}
+
+/* NEBZ 1.0.1 — restrained motion system */
+.app{position:relative;z-index:1}
+.asset-button{animation:rise-in .55s both,card-drift 8.5s ease-in-out infinite}
+.asset-button:nth-child(2n){animation-delay:.04s,.9s}
+.asset-button:nth-child(3n){animation-delay:.08s,1.8s}
+@keyframes card-drift{0%,100%{translate:0 0}50%{translate:0 -3px}}
+button,.market-filter,.range-tabs button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+button:not(.asset-button){transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .2s ease,box-shadow .2s ease,border-color .2s ease}
+button:not(.asset-button):active{transform:scale(.965);filter:brightness(1.16)}
+button.ripple-host{position:relative;overflow:hidden;isolation:isolate}
+.tap-ripple{position:absolute;z-index:5;pointer-events:none;border-radius:50%;width:18px;height:18px;background:rgba(255,255,255,.25);transform:translate(-50%,-50%) scale(0);animation:tap-ripple .55s ease-out forwards}
+@keyframes tap-ripple{to{transform:translate(-50%,-50%) scale(9);opacity:0}}
+#ambientParticles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.ambient-particle{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(238,216,159,.6);box-shadow:0 0 9px rgba(229,196,110,.38);opacity:0;animation:particle-drift var(--duration,18s) linear infinite;animation-delay:var(--delay,0s)}
+@keyframes particle-drift{0%{transform:translate3d(0,12vh,0) scale(.7);opacity:0}12%{opacity:var(--opacity,.35)}82%{opacity:var(--opacity,.35)}100%{transform:translate3d(var(--dx,20px),-110vh,0) scale(1.15);opacity:0}}
+.asset-sparkline{position:absolute;inset:auto 0 0;width:100%;height:62%;z-index:0;opacity:.22;pointer-events:none;overflow:visible}
+.asset-sparkline path{fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.asset-button>*:not(.asset-sparkline){position:relative;z-index:1}
+.asset-button.has-sparkline{background-image:linear-gradient(145deg,rgba(24,43,59,.84),rgba(12,25,38,.9))}
+@media(prefers-reduced-motion:reduce){
+ .asset-button{animation:rise-in .01ms 1 both!important}
+ #ambientParticles{display:none!important}
+ .tap-ripple{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -236,19 +262,20 @@ input[type="checkbox"],input[type="radio"]{font-size:initial!important}
  </div>
  <div class="drawer-version">
   <span class="drawer-kicker">نسخه فعلی</span>
-  <div class="version-line"><strong>1.4.1</strong><span class="version-pill">نسخه آزمایشی</span></div>
-  <p>نسخه گرافیتی · رابط شیشه‌ای و داده‌های بازار</p>
+  <div class="version-line"><strong>1.0.1</strong><span class="version-pill">انتشار تازه</span></div>
+  <p>نسخه ۱.۰.۱ · تجربه بصری پویا، کارت‌های زنده و نمودار واقعی ۲۴ ساعته رمزارزها</p>
  </div>
  <div class="drawer-section">
   <div class="drawer-section-title">درباره NEBZ</div>
-  <p>نبض بازار، ابزار همراه برای دنبال‌کردن قیمت ارز، طلا، سکه و رمزارزها و بررسی روند تاریخی بازار است.</p>
+  <p>NEBZ نبض بازار، داشبورد سبک و موبایل‌محور برای رصد بازارهای مالی است؛ شامل ۵۰۰ رمزارز منتخب، تا ۱۰۰ داده طلا و سکه و فلزات، تا ۱۰۰ داده کالا و انرژی، نرخ ارز، نمودارهای تاریخی و محاسبه‌گرهای کاربردی. نمودارهای ۲۴ ساعته رمزارزها از داده‌های واقعی بازار ساخته می‌شوند.</p>
  </div>
  <div class="drawer-section">
-  <div class="drawer-section-title">نقشه راه به‌روزرسانی‌ها</div>
-  <div class="roadmap-item"><i class="roadmap-dot done"></i><div><strong>نسخه 1.2 · بازطراحی رابط</strong><small>هویت بصری شیشه‌ای، کارت‌های بازار و بهبود تجربه موبایل</small><em>منتشر شده</em></div></div>
-  <div class="roadmap-item"><i class="roadmap-dot next"></i><div><strong>نسخه 1.3 · واچ‌لیست</strong><small>نشان‌کردن دارایی‌های محبوب و دسترسی سریع به آن‌ها</small><em>در برنامه توسعه</em></div></div>
-  <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>نسخه 1.4 · هشدار قیمت</strong><small>تنظیم محدوده قیمت و اعلان تغییرات مهم</small><em>در دست بررسی</em></div></div>
-  <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>نسخه 1.5 · ابزارهای تحلیلی</strong><small>مقایسه بازه‌ای دارایی‌ها و نمایش بازدهی دوره‌ای</small><em>در دست بررسی</em></div></div>
+  <div class="drawer-section-title">نقشه راه توسعه NEBZ</div>
+  <div class="roadmap-item"><i class="roadmap-dot done"></i><div><strong>۱.۰.۱ · تجربه زنده و بصری</strong><small>موشن‌های ظریف، بازخورد لمسی، ذرات محیطی و نمودار واقعی ۲۴ ساعته رمزارزها روی کارت‌ها</small><em>منتشر شده</em></div></div>
+  <div class="roadmap-item"><i class="roadmap-dot next"></i><div><strong>۱.۱ · واچ‌لیست شخصی</strong><small>نشان‌کردن دارایی‌های منتخب و ساخت فهرست پیگیری سریع</small><em>مرحله بعد</em></div></div>
+  <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>۱.۲ · هشدارهای هوشمند</strong><small>هشدار عبور قیمت از محدوده دلخواه و تغییرات غیرعادی بازار</small><em>در برنامه توسعه</em></div></div>
+  <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>۱.۳ · ابزارهای تحلیلی</strong><small>مقایسه دارایی‌ها، بازدهی دوره‌ای و نماهای تحلیلی پیشرفته</small><em>در برنامه توسعه</em></div></div>
+  <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>۱.۴ · سبد دارایی</strong><small>ثبت دارایی‌های شخصی و مشاهده ارزش و عملکرد سبد</small><em>در برنامه توسعه</em></div></div>
  </div>
  <div class="drawer-foot"><span>داده‌های بازار: Iran Market Data و CoinLore</span><span>ساخته‌شده برای تلگرام</span></div>
 </aside>
@@ -391,7 +418,7 @@ const mirror=u=>u.replace('https://raw.githubusercontent.com/iran-market/iran-ma
 const endpoints={latest:BASE+'latest-toman.json',popular:BASE+'popular.json',historyIndex:BASE+'history/index.json'};
 const COINLORE='https://api.coinlore.com/api/v2/';
 const IRAN_MARKET_CRYPTO=endpoints.latest;
-const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],cryptoError:null,iranCryptoError:null,iranCryptoMeta:null,dollar24hChange:null,heroQuote:'usd',range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
+const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],cryptoSparklines:{},cryptoError:null,iranCryptoError:null,iranCryptoMeta:null,dollar24hChange:null,heroQuote:'usd',range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
 const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',GRAM_USD:'گرام (GRAM)',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
 const faNum=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
 const fmt=n=>faNum.format(Number(n));
@@ -474,7 +501,10 @@ function renderFeatured(){
   const isCrypto=['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key);
   const price=x?(isCrypto?cryptoFeaturedPrice(x):`<div class="asset-price">${money(value(x),x.currency)}</div>`):(['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?`<div class="asset-price">${state.cryptoError?'داده دریافت نشد':'در حال دریافت…'}</div>`:'<div class="asset-price">در انتظار داده</div>');
   const unit=x&&isCrypto?cryptoSourceLine(x):(x?(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان'):(state.cryptoError&&['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?'خطای دریافت رمزارز':'منبع قیمت در حال بررسی'));
-  return `<button type="button" class="asset asset-button" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
+  const spark=state.cryptoSparklines[d.key];
+  const sparkSvg=spark&&spark.path?`<svg class="asset-sparkline" viewBox="0 0 220 70" preserveAspectRatio="none" aria-hidden="true"><path d="${spark.path}" stroke="${spark.color}"/></svg>`:'';
+  return `<button type="button" class="asset asset-button ${spark?'has-sparkline':''}" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
+   ${sparkSvg}
    <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?(isCrypto?cryptoChangeHTML(x):changeHTML(x)):'<span class="change neutral">—</span>'}</div>
    <div class="asset-name">${d.label}</div>${price}
    <div class="asset-unit">${unit} ${x?staleLabel(x):''}</div>
@@ -487,6 +517,39 @@ function renderFeatured(){
  $('sideCoinPrice').textContent=coin?money(value(coin),coin.currency):'—';
  bindFeaturedCards();
 }
+
+async function loadFeaturedCryptoSparklines(){
+ const defs=[
+  {key:'BTC_USD',lookup:'BTC_USD'},
+  {key:'ETH_USD',lookup:'ETH_USD'},
+  {key:'GRAM_USD',lookup:'GRAM_USD'},
+  {key:'USDT_IRR',lookup:'USDT_IRR'}
+ ];
+ const assets=defs.map(d=>({d,x:resolveFeaturedAsset(d.lookup)})).filter(o=>o.x&&/^\d+$/.test(String(o.x.id||'')));
+ await Promise.allSettled(assets.map(async({d,x})=>{
+  if(state.cryptoSparklines[d.key])return;
+  const id=String(x.id);
+  const payload=await coinLoreJSON(`coin/history/?id=${encodeURIComponent(id)}&interval=30m&limit=48`,10000);
+  let rows=Array.isArray(payload?.data)?payload.data:
+    Array.isArray(payload?.data?.prices)?payload.data.prices:
+    Array.isArray(payload?.prices)?payload.prices:[];
+  if(!rows.length&&payload?.data&&typeof payload.data==='object'){
+   const candidate=payload.data[id]||payload.data[x.ticker]||Object.values(payload.data)[0];
+   rows=Array.isArray(candidate)?candidate:(candidate?.prices||candidate?.data||candidate?.points||[]);
+  }
+  const points=rows.map(row=>{
+   if(Array.isArray(row))return {t:Number(row[0]),v:Number(row[1]??row[4])};
+   return {t:Number(row.timestamp??row.time??row.t??row.date),v:Number(row.price??row.close??row.value??row.y)};
+  }).filter(p=>Number.isFinite(p.v)&&p.v>0).slice(-48);
+  if(points.length<4)return;
+  const vals=points.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.abs(max)*.0001||1;
+  const path=vals.map((v,i)=>`${i?'L':'M'}${(i/(vals.length-1)*220).toFixed(2)} ${(62-(v-min)/span*52).toFixed(2)}`).join(' ');
+  const up=vals[vals.length-1]>=vals[0];
+  state.cryptoSparklines[d.key]={path,color:up?'#b7d77a':'#e78c83',points:points.length};
+ }));
+ renderFeatured();
+}
+
 function bindFeaturedCards(){
  document.querySelectorAll('.asset-button').forEach(card=>card.addEventListener('click',()=>{
   card.classList.remove('tap-pulse');void card.offsetWidth;card.classList.add('tap-pulse');
@@ -1025,6 +1088,7 @@ async function loadCurrent(){
   $('updatedAt').textContent=dateText(state.updatedAt);
   renderAll();
   await Promise.allSettled([loadTopCryptos(),loadLocal24hChanges()]);
+  await loadFeaturedCryptoSparklines();
   await loadChart(state.currentChart);
  }catch(e){
   setStatus('bad','قطع ارتباط');
@@ -1047,8 +1111,35 @@ $('menuClose').addEventListener('click',()=>setMenu(false));
 backdrop.addEventListener('click',()=>setMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 drawer.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{setMenu(false);nav(b.dataset.goto)}));
+
+function initAmbientParticles(){
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ if(document.getElementById('ambientParticles'))return;
+ const layer=document.createElement('div');layer.id='ambientParticles';layer.setAttribute('aria-hidden','true');
+ for(let i=0;i<14;i++){
+  const p=document.createElement('i');p.className='ambient-particle';
+  p.style.left=(Math.random()*100).toFixed(2)+'%';
+  p.style.top=(Math.random()*100).toFixed(2)+'%';
+  p.style.setProperty('--duration',(15+Math.random()*19).toFixed(1)+'s');
+  p.style.setProperty('--delay',(-Math.random()*28).toFixed(1)+'s');
+  p.style.setProperty('--dx',((Math.random()-.5)*70).toFixed(0)+'px');
+  p.style.setProperty('--opacity',(0.16+Math.random()*.22).toFixed(2));
+  const size=1+Math.random()*1.5;p.style.width=size+'px';p.style.height=size+'px';
+  layer.appendChild(p);
+ }
+ document.body.prepend(layer);
+}
+document.addEventListener('pointerdown',event=>{
+ const target=event.target.closest('button');
+ if(!target||target.disabled||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ target.classList.add('ripple-host');
+ const rect=target.getBoundingClientRect(),r=document.createElement('span');
+ r.className='tap-ripple';r.style.left=(event.clientX-rect.left)+'px';r.style.top=(event.clientY-rect.top)+'px';
+ target.appendChild(r);r.addEventListener('animationend',()=>r.remove(),{once:true});
+});
+
 try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
-loadCurrent();setInterval(()=>loadCurrent(),5*60*1000);
+initAmbientParticles();loadCurrent();setInterval(()=>loadCurrent(),5*60*1000);
 })();
 </script>
 </body></html>
