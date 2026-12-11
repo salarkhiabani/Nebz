@@ -379,16 +379,17 @@ function resolveFeaturedAsset(key){
  const test=tests[key];return test?state.items.find(x=>categoryOf(x)==='crypto'&&test(x)):null;
 }
 function cryptoPricePair(x,key){
- const rate=value(state.bySymbol.USD_IRR_FREE);
+ const usdtRate=value(state.bySymbol.USDT_IRR);
  if(!x)return{toman:null,usd:null};
- if(key==='USDT_IRR'){
+ // Tether is the only crypto sourced from Tabloo; use its own IRR quote directly.
+ if(key==='USDT_IRR'||x.symbol==='USDT_IRR'){
   const local=value(x);
-  const usdtQuote=state.bySymbol.USDT_CMC;
-  const usd=usdtQuote?value(usdtQuote):(local&&rate?local/rate:null);
-  return{toman:x.currency==='USD'&&rate?local*rate:local,usd};
+  return{toman:local,usd:local&&usdtRate?local/usdtRate:1};
  }
- const usd=x.currency==='USD'?value(x):(rate?value(x)/rate:null);
- return{toman:usd!==null&&rate?usd*rate:(x.currency==='USD'?null:value(x)),usd};
+ // All other crypto prices come from CoinLore in USD and are converted using Tabloo's USDT/IRR quote.
+ const usd=x.currency==='USD'?value(x):(usdtRate?value(x)/usdtRate:null);
+ const toman=usd!==null&&usdtRate?usd*usdtRate:null;
+ return{toman,usd};
 }
 function cryptoFeaturedPrice(x,key){
  const pair=cryptoPricePair(x,key);
@@ -476,7 +477,7 @@ async function loadTopCryptos(){
   }));
   const raw=pages.flatMap(p=>Array.isArray(p?.data)?p.data:[]);
   const unique=new Map();
-  raw.forEach(c=>{if(c&&c.id!=null&&c.symbol&&Number(c.price_usd)>0)unique.set(String(c.id),c)});
+  raw.forEach(c=>{if(c&&c.id!=null&&c.symbol&&String(c.symbol).toUpperCase()!=='USDT'&&String(c.name||'').toLowerCase()!=='tether'&&Number(c.price_usd)>0)unique.set(String(c.id),c)});
   const records=[...unique.values()]
    .sort((a,b)=>Number(b.volume_24h_usd??b.volume_24h??b.volume24??0)-Number(a.volume_24h_usd??a.volume_24h??a.volume24??0))
    .slice(0,200)
@@ -500,18 +501,17 @@ async function loadTopCryptos(){
   if(!records.length)throw new Error('CoinLore پاسخ معتبر و دارای قیمت برنگرداند');
   state.cryptoError=null;
   state.items=state.items.filter(x=>categoryOf(x)!=='crypto'||x.symbol==='USDT_IRR').concat(records);
-  state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));
+  state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));delete state.bySymbol.USDT_CMC;
   records.forEach(x=>{
    const identity=`${x.ticker||''} ${x.name_en||''} ${x.nameid||''} ${x.symbol||''}`.toLowerCase();
    if(x.ticker==='BTC'||/\bbitcoin\b/.test(identity))state.bySymbol.BTC_USD=x;
    if(x.ticker==='ETH'||/\bethereum\b/.test(identity))state.bySymbol.ETH_USD=x;
    if(['TON','GRAM'].includes(x.ticker)||/toncoin|\bgram\b/.test(identity))state.bySymbol.TON_USD=x;
-   if(x.ticker==='USDT'||/tether/.test(identity))state.bySymbol.USDT_CMC=x;
   });
   renderFeatured();
   renderMarkets();
   const foot=$('marketFoot');
-  if(foot)foot.textContent=`۲۰۰ رمزارز برتر CoinLore بر اساس حجم معاملات ۲۴ ساعته · آخرین همگام‌سازی: ${dateText(pages[0]?.meta?.synced_at||new Date().toISOString())}`;
+  if(foot)foot.textContent=`۲۰۰ رمزارز برتر CoinLore · تبدیل به تومان با نرخ تتر Tabloo · آخرین همگام‌سازی: ${dateText(pages[0]?.meta?.synced_at||new Date().toISOString())}`;
   return true;
  }catch(error){
   console.warn('CoinLore crypto data unavailable:',error);
