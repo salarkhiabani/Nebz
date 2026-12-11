@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#031014">
+<meta name="description" content="Treasure Planet — explore lottery leagues in a living universe on TON.">
+<title>Treasure Planet — Explore the Universe</title>
+<style>
+
+:root{
+  --bg:#020a0d;--bg2:#04171c;--panel:rgba(5,27,32,.78);--panel2:rgba(7,37,42,.86);
+  --line:rgba(110,235,222,.14);--line2:rgba(110,235,222,.27);
+  --text:#f2fbfa;--muted:#89a7a8;--soft:#c1d9d7;--mint:#25e2cf;--mint2:#05a99f;
+  --gold:#e4d59c;--blue:#72d7e2;--shadow:0 24px 80px rgba(0,0,0,.4);
+  --radius:22px;--nav-height:76px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{color:inherit}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.space-backdrop{position:fixed;inset:0;z-index:-4;overflow:hidden;pointer-events:none;background:
+ radial-gradient(ellipse at 18% 20%,rgba(0,111,113,.23),transparent 36%),
+ radial-gradient(ellipse at 86% 54%,rgba(13,79,103,.2),transparent 34%),
+ radial-gradient(ellipse at 46% 100%,rgba(0,133,117,.12),transparent 42%),
+ #02090c}
+.nebula{position:absolute;width:60vw;height:60vw;border-radius:50%;filter:blur(75px);opacity:.11;mix-blend-mode:screen;will-change:transform}
+.nebula.a{background:#00d3c0;left:-30vw;top:10vh;animation:nebulaMove 30s ease-in-out infinite alternate}
+.nebula.b{background:#126eaa;right:-32vw;top:45vh;animation:nebulaMove 36s ease-in-out infinite alternate-reverse}
+@keyframes nebulaMove{to{transform:translate(10vw,6vh) scale(1.18)}}
+.app-header{height:74px;position:fixed;top:0;left:0;right:0;z-index:50;padding:0 clamp(16px,4vw,58px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(151,235,225,.09);background:linear-gradient(180deg,rgba(1,11,14,.86),rgba(1,11,14,.48));backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-emblem{width:37px;height:37px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#8dfff0,#0ab5ae 52%,#04343c);box-shadow:0 0 22px rgba(20,224,205,.2),inset 0 0 0 1px rgba(184,255,247,.4);overflow:hidden}
+.brand-emblem:before{content:"";position:absolute;width:48px;height:15px;border:2px solid rgba(239,255,252,.9);border-radius:50%;transform:rotate(-30deg)}
+.brand-emblem:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;right:6px;top:6px;background:#eafffa;box-shadow:0 0 9px #fff}
+.brand-word{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.brand-caption{font-size:8px;color:#729b9d;letter-spacing:.23em;text-transform:uppercase;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:10px}
+.network-badge,.user-badge{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;background:rgba(5,29,34,.72);padding:8px 11px;color:#b6d2cf;font-size:10px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#32e7bd;box-shadow:0 0 9px #32e7bd}
+.avatar-small{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4cf4df,#087e80);color:#002a2a;font-weight:800;font-size:10px}
+.wallet-button,.primary-button,.secondary-button,.text-button{border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.wallet-button,.primary-button{background:linear-gradient(135deg,#60f5e1,#0fc2b3);color:#002b2b;font-weight:800;box-shadow:0 8px 22px rgba(0,205,186,.14)}
+.wallet-button{font-size:10px;padding:10px 14px;border-radius:11px}
+.primary-button{font-size:11px;padding:13px 18px;border-radius:12px}
+.secondary-button{font-size:10px;padding:12px 15px;border-radius:12px;background:rgba(28,219,202,.07);border:1px solid rgba(64,222,207,.24);color:#c8e9e5}
+.wallet-button:hover,.primary-button:hover,.secondary-button:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,205,186,.2)}
+main{padding-bottom:calc(var(--nav-height) + 35px)}
+.page{display:none;min-height:100vh;animation:pageIn .38s ease both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.home-hero{position:relative;min-height:100svh;height:max(760px,100svh);overflow:hidden;isolation:isolate;padding-top:74px}
+.hero-art{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 70% 38%,rgba(6,122,120,.2),transparent 42%),linear-gradient(135deg,#031318,#031015 58%,#041a20)}
+.hero-art:before{content:"";position:absolute;inset:0;z-index:2;background:
+ linear-gradient(90deg,rgba(1,10,14,.89) 0%,rgba(1,10,14,.7) 25%,rgba(1,10,14,.12) 62%,rgba(1,10,14,.1) 100%),
+ linear-gradient(0deg,rgba(1,9,13,.95) 0%,rgba(1,9,13,.24) 35%,transparent 70%)}
+.hero-art:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(105,255,239,.055) 50%,transparent 68%);background-size:230% 100%;animation:lightSweep 12s ease-in-out infinite}
+@keyframes lightSweep{0%,30%{background-position:140% 0}70%,100%{background-position:-140% 0}}
+.universe-svg{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:center center;transform:scale(1.02);animation:slowDrift 24s ease-in-out infinite alternate;will-change:transform}
+@keyframes slowDrift{to{transform:scale(1.08) translate3d(-1.3%,.5%,0)}}
+.hero-copy{position:relative;z-index:5;width:min(490px,43vw);margin-left:clamp(24px,8.5vw,142px);padding-top:clamp(135px,22vh,230px)}
+.kicker{display:flex;align-items:center;gap:10px;color:#5ce8d9;font-size:9px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
+.kicker:before{content:"";width:25px;height:1px;background:#50e5d6;box-shadow:0 0 10px #50e5d6}
+h1,h2,h3,p{margin-top:0}
+.hero-copy h1{font:700 clamp(46px,6.1vw,82px)/.98 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.07em;margin:19px 0 17px;max-width:530px;text-shadow:0 8px 35px rgba(0,0,0,.45)}
+.hero-copy h1 span{display:block;color:transparent;background:linear-gradient(100deg,#49eedc,#b3fff1 55%,#76c9d1);background-clip:text;-webkit-background-clip:text}
+.hero-copy p{max-width:350px;color:#b1ccca;font-size:13px;line-height:1.75;text-shadow:0 2px 12px #001014}
+.hero-actions{display:flex;align-items:center;gap:11px;margin-top:23px}
+.hero-trust{display:flex;gap:17px;margin-top:22px;color:#9ebbb8;font-size:9px}
+.trust-unit{display:flex;align-items:center;gap:7px}
+.trust-symbol{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(10,193,179,.12);color:#5ce8d9}
+.orbit-hotspots{position:absolute;right:clamp(20px,8vw,130px);top:25%;z-index:6;display:flex;flex-direction:column;gap:12px}
+.orbit-hotspot{width:154px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;border:1px solid rgba(108,235,221,.18);background:rgba(2,21,26,.58);backdrop-filter:blur(15px);cursor:pointer;text-align:left;transition:.25s}
+.orbit-hotspot:hover{transform:translateX(-5px);border-color:rgba(62,241,221,.6);background:rgba(4,43,47,.8)}
+.orbit-hotspot:nth-child(1){animation:hotspotFloat 6s ease-in-out infinite}
+.orbit-hotspot:nth-child(2){animation:hotspotFloat 7s ease-in-out -2s infinite}
+.orbit-hotspot:nth-child(3){animation:hotspotFloat 8s ease-in-out -4s infinite}
+@keyframes hotspotFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.moon-left{animation:moonFloat 13s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.moon-far{animation:moonFloat 17s ease-in-out -5s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes moonFloat{to{translate:0 -18px}}
+.planet-orbit-art{animation:planetGlow 10s ease-in-out infinite alternate}
+@keyframes planetGlow{from{opacity:.9}to{opacity:1;filter:saturate(1.13) brightness(1.08)}}
+.mini-planet{width:32px;height:32px;flex:none;border-radius:50%;box-shadow:inset -7px -5px 10px rgba(0,0,0,.35),0 0 12px rgba(34,221,207,.22)}
+.mini-planet.big{background:radial-gradient(circle at 30% 25%,#d1fff5,#24afa9 42%,#07505b)}
+.mini-planet.small{background:radial-gradient(circle at 32% 28%,#d4e5ac,#8a9b50 46%,#344b38)}
+.mini-planet.reward{background:radial-gradient(circle at 28% 22%,#fff0bb,#d39b4e 44%,#68402d)}
+.hotspot-title{display:block;font-size:10px;font-weight:800}
+.hotspot-sub{display:block;font-size:8px;color:#85aaa7;margin-top:3px}
+.hero-bottom-info{position:absolute;z-index:6;bottom:calc(var(--nav-height) + 22px);left:clamp(24px,8.5vw,142px);right:clamp(24px,8.5vw,142px);display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.hero-stat-group{display:flex;gap:9px}
+.hero-stat{min-width:112px;padding:11px 14px;border:1px solid rgba(107,230,218,.15);border-radius:13px;background:rgba(2,21,26,.59);backdrop-filter:blur(14px)}
+.hero-stat small{display:block;color:#81a6a4;font-size:8px}
+.hero-stat strong{display:block;font:600 19px "Trebuchet MS",Arial,sans-serif;margin-top:4px}
+.hero-scroll{font-size:9px;color:#91b3af;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.scroll-line{width:30px;height:1px;background:#4fdbcd}
+.content-wrap{width:min(100% - 40px,1020px);margin:0 auto;padding:118px 0 54px}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}
+.page-heading .kicker{margin-bottom:10px}
+.page-heading h2{font:700 clamp(27px,4vw,40px)/1.05 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.05em;margin:0 0 8px}
+.page-heading p{color:var(--muted);font-size:11px;margin:0;line-height:1.6}
+.preview-label{font-size:8px;color:#7eaaa5;border:1px solid var(--line);padding:7px 10px;border-radius:99px;white-space:nowrap}
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.league-card,.glass-card{position:relative;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(6,35,41,.91),rgba(3,17,23,.9));box-shadow:0 18px 48px rgba(0,0,0,.2);overflow:hidden}
+.league-card{padding:19px;cursor:pointer;transition:.25s}
+.league-card:hover{transform:translateY(-4px);border-color:rgba(76,228,212,.44)}
+.league-card.selected{border-color:rgba(61,235,216,.55);box-shadow:0 0 0 1px rgba(40,225,206,.08),0 18px 48px rgba(0,0,0,.23)}
+.league-card:before{content:"";position:absolute;width:190px;height:190px;right:-75px;top:-95px;border-radius:50%;background:radial-gradient(circle,rgba(37,227,207,.16),transparent 68%)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#66dccc;font-weight:800}
+.cycle{font-size:8px;color:#a6c8c3;border:1px solid var(--line);padding:6px 8px;border-radius:99px}
+.league-name{font:700 24px "Space Grotesk",sans-serif;letter-spacing:-.04em;margin:18px 0 4px}
+.league-sub{color:#8eacab;font-size:10px;line-height:1.55}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;padding:14px 0;border-top:1px solid rgba(122,219,209,.1);border-bottom:1px solid rgba(122,219,209,.1)}
+.metric-label{display:block;font-size:8px;color:#7f9f9e}
+.metric-value{display:block;font:600 16px "Trebuchet MS",Arial,sans-serif;margin-top:5px}
+.metric-value em{font-size:9px;color:#65dccc;font-style:normal}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.countdown{display:flex;align-items:center;gap:4px}
+.time-block{min-width:34px;text-align:center;padding:6px 5px;border-radius:8px;background:rgba(0,10,13,.45);border:1px solid rgba(108,223,213,.1)}
+.time-block b{display:block;font:600 12px "Trebuchet MS",Arial,sans-serif}
+.time-block small{display:block;font-size:7px;color:#80a09d;margin-top:2px}
+.time-sep{font-size:10px;color:#548c88}
+.small-action{font-size:9px;padding:10px 12px;border-radius:10px}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.info-tile{padding:14px;border-radius:14px;background:rgba(4,29,34,.7);border:1px solid rgba(105,224,212,.1)}
+.info-tile small{font-size:8px;color:#7fa5a2}.info-tile strong{display:block;font:600 20px "Space Grotesk",sans-serif;margin-top:6px}
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
+.glass-card{padding:20px}
+.card-title{font:600 15px "Trebuchet MS",Arial,sans-serif}
+.card-description{font-size:10px;color:#82a19e;line-height:1.65;margin-top:5px}
+.invite-code-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:13px;border-radius:13px;border:1px solid rgba(106,223,211,.13);background:rgba(0,12,16,.45)}
+.invite-code{font-size:10px;color:#c5e1dc;overflow-wrap:anywhere}
+.layers{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:18px}
+.layer{padding:10px 3px;text-align:center;border-radius:9px;background:rgba(27,205,189,.07);border:1px solid rgba(72,224,207,.12)}
+.layer strong{display:block;font:600 10px "Trebuchet MS",Arial,sans-serif;color:#7fe9d9}.layer small{display:block;font-size:7px;color:#759894;margin-top:4px}
+.layer-note{margin-top:14px;color:#88a7a3;font-size:9px;line-height:1.7}
+.winner-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(112,218,207,.1)}
+.winner-row:last-child{border-bottom:0}
+.winner-avatar{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#65e7d5,#1e7779);color:#003232;font-size:10px;font-weight:800}
+.winner-avatar.alt{background:linear-gradient(145deg,#c8d89e,#657b54)}
+.winner-avatar.gold{background:linear-gradient(145deg,#f3d9a1,#967247)}
+.winner-meta{min-width:0;flex:1}.winner-meta strong{font-size:10px;display:block}.winner-meta small{font-size:8px;color:#789794;display:block;margin-top:3px}
+.winner-value{font:600 11px "Space Grotesk",sans-serif;color:#62e1ce;white-space:nowrap}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.step-card{padding:19px;border-radius:17px;border:1px solid var(--line);background:rgba(5,29,34,.72)}
+.step-number{font:600 9px "Trebuchet MS",Arial,sans-serif;color:#4cdaca;letter-spacing:.13em}
+.step-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(65,218,204,.18);background:rgba(27,208,190,.08);border-radius:12px;margin:17px 0 12px;color:#5be3d3}
+.step-card h3{font:600 14px "Trebuchet MS",Arial,sans-serif;margin:0 0 7px}.step-card p{font-size:9px;color:#83a19f;line-height:1.7;margin:0}
+.profile-top{display:flex;align-items:center;gap:14px;padding:18px}
+.profile-avatar{width:55px;height:55px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(140deg,#71f5de,#078f8e);color:#003b3a;font:700 20px "Trebuchet MS",Arial,sans-serif;box-shadow:0 0 22px rgba(35,220,203,.15)}
+.profile-name{font:600 17px "Trebuchet MS",Arial,sans-serif}.profile-sub{font-size:9px;color:#7fa19e;margin-top:4px}
+.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid rgba(107,216,206,.1);font-size:10px}
+.account-row span{color:#82a09d}.account-row strong{font-weight:600;color:#d4e9e5}
+.text-button{font-size:9px;color:#55dfd0;background:transparent;padding:4px}
+.form-field{display:flex;flex-direction:column;gap:7px;margin:13px 0}
+.form-field label{font-size:9px;color:#8aa9a5}
+.form-field input{width:100%;border:1px solid rgba(100,213,201,.19);border-radius:10px;background:rgba(0,10,14,.55);color:#ecfbf8;padding:11px 12px;font-size:11px}
+.bottom-nav{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:max(9px,env(safe-area-inset-bottom));width:min(470px,calc(100% - 22px));height:68px;display:flex;align-items:center;justify-content:space-around;gap:3px;padding:7px 8px;border-radius:19px;border:1px solid rgba(89,221,209,.2);background:rgba(2,18,22,.91);backdrop-filter:blur(24px);box-shadow:0 13px 44px rgba(0,0,0,.48)}
+.nav-item{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:transparent;color:#729491;cursor:pointer;font-size:8px;font-weight:700;transition:.2s}
+.nav-item svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:#42e3d2;background:rgba(26,214,198,.1)}
+.nav-item.active svg{filter:drop-shadow(0 0 6px rgba(55,235,214,.5))}
+.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(0,6,9,.72);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(420px,100%);border:1px solid rgba(91,231,216,.22);border-radius:22px;background:linear-gradient(145deg,#092b31,#04171d);box-shadow:0 30px 100px rgba(0,0,0,.6);padding:23px;position:relative;animation:modalIn .22s ease both}
+@keyframes modalIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;right:14px;top:13px;border:0;background:transparent;color:#8eaaa6;font-size:18px;cursor:pointer}
+.modal-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(28,215,196,.12);color:#51ebd7;font-size:19px}
+.modal h3{font:600 21px "Space Grotesk",sans-serif;margin:15px 0 7px}.modal p{font-size:10px;color:#8eaaa6;line-height:1.7}
+.modal-summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px;margin:15px 0;color:#83a29f}.modal-summary strong{color:#e2f4f0;font-size:11px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}
+.toast{position:fixed;z-index:150;left:50%;bottom:calc(var(--nav-height) + 23px);transform:translate(-50%,12px);padding:11px 15px;border-radius:99px;border:1px solid rgba(74,228,211,.25);background:#082c31;color:#d9fffa;font-size:10px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 35px rgba(0,0,0,.35);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.disclaimer{font-size:8px;color:#718f8b;line-height:1.65;margin-top:13px}
+@media(max-width:760px){
+ .app-header{height:64px;padding:0 15px}.brand-emblem{width:33px;height:33px}.brand-word{font-size:11px}.brand-caption{font-size:7px}
+ .network-badge{display:none}.user-badge{display:none}.wallet-button{font-size:9px;padding:9px 11px}
+ .home-hero{height:100svh;min-height:720px;padding-top:64px}
+ .hero-art:before{background:linear-gradient(0deg,rgba(1,9,13,.96) 0%,rgba(1,9,13,.68) 34%,rgba(1,9,13,.15) 74%),linear-gradient(90deg,rgba(1,9,13,.34),transparent 80%)}
+ .universe-svg{object-position:58% center}
+ .hero-copy{width:auto;margin:0 21px;padding-top:clamp(90px,15vh,145px);max-width:480px}
+ .hero-copy h1{font-size:clamp(43px,11vw,61px);max-width:420px}
+ .hero-copy p{font-size:12px;max-width:270px}
+ .hero-actions{margin-top:17px}
+ .hero-trust{font-size:8px;margin-top:15px;gap:12px}
+ .orbit-hotspots{right:14px;top:auto;bottom:calc(var(--nav-height) + 105px);gap:7px}
+ .orbit-hotspot{width:133px;padding:7px 9px;gap:8px}.mini-planet{width:26px;height:26px}
+ .hotspot-title{font-size:9px}.hotspot-sub{font-size:7px}
+ .hero-bottom-info{left:20px;right:20px;bottom:calc(var(--nav-height) + 15px);align-items:flex-end}
+ .hero-stat{min-width:84px;padding:9px 10px}.hero-stat strong{font-size:15px}.hero-stat small{font-size:7px}
+ .hero-scroll{display:none}
+ .content-wrap{width:calc(100% - 30px);padding:94px 0 36px}
+ .page-heading{display:block;margin-bottom:17px}.page-heading h2{font-size:29px}.preview-label{display:inline-block;margin-top:10px}
+ .card-grid,.two-col,.steps-grid{grid-template-columns:1fr}
+ .league-card{padding:16px}.league-name{font-size:22px}.info-grid{grid-template-columns:repeat(2,1fr)}
+ .glass-card{padding:16px}.layers{gap:4px}.layer{padding:9px 1px}
+ .account-row{font-size:9px}
+}
+@media(max-width:390px){
+ .hero-copy{margin:0 17px;padding-top:90px}
+ .hero-copy h1{font-size:43px}
+ .orbit-hotspot{width:118px}.orbit-hotspots{right:9px;bottom:calc(var(--nav-height) + 100px)}
+ .hero-stat{min-width:76px;padding:8px}.hero-stat strong{font-size:14px}
+ .hero-bottom-info{left:16px;right:16px}
+}
+@media(min-width:761px) and (max-height:760px){.hero-copy{padding-top:150px}.hero-copy h1{font-size:61px}.home-hero{min-height:760px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div class="space-backdrop" aria-hidden="true"><div class="nebula a"></div><div class="nebula b"></div></div>
+
+<header class="app-header">
+ <a class="brand" href="#" data-page="home" aria-label="Treasure Planet home">
+  <span class="brand-emblem"></span><span><span class="brand-word">Treasure Planet</span><span class="brand-caption">A universe of chances</span></span>
+ </a>
+ <div class="header-right">
+  <span class="network-badge"><i class="status-dot"></i> TON Network</span>
+  <span class="user-badge"><i class="avatar-small">E</i> Explorer</span>
+  <button class="wallet-button" id="walletTop">Connect wallet ↗</button>
+ </div>
+</header>
+
+<main>
+<section class="page active" id="page-home" data-view="home">
+ <div class="home-hero">
+  <div class="hero-art" aria-hidden="true">
+   <svg class="universe-svg" viewBox="0 0 1440 1050" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <radialGradient id="spaceBg"><stop stop-color="#0a4247"/><stop offset=".48" stop-color="#06232d"/><stop offset="1" stop-color="#020b12"/></radialGradient>
+     <radialGradient id="planetSkin" cx="30%" cy="24%"><stop stop-color="#d5fff3"/><stop offset=".2" stop-color="#63d7cc"/><stop offset=".53" stop-color="#167e84"/><stop offset="1" stop-color="#062a3a"/></radialGradient>
+     <linearGradient id="ringBack" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5fff0" stop-opacity=".02"/><stop offset=".45" stop-color="#52dcca" stop-opacity=".72"/><stop offset=".7" stop-color="#b6fff1" stop-opacity=".18"/><stop offset="1" stop-color="#0e6471" stop-opacity=".05"/></linearGradient>
+     <linearGradient id="suitGrad" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#b7f4e9"/><stop offset=".3" stop-color="#377f83"/><stop offset=".72" stop-color="#123d4c"/><stop offset="1" stop-color="#061c29"/></linearGradient>
+     <linearGradient id="helmetGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dffff8" stop-opacity=".78"/><stop offset=".22" stop-color="#51b8b3" stop-opacity=".24"/><stop offset=".58" stop-color="#07323e" stop-opacity=".12"/><stop offset="1" stop-color="#03131f" stop-opacity=".88"/></linearGradient>
+     <radialGradient id="visorGlow"><stop stop-color="#a7fff4" stop-opacity=".34"/><stop offset="1" stop-color="#06a59c" stop-opacity="0"/></radialGradient>
+     <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="22"/></filter>
+     <filter id="smallGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+     <clipPath id="planetClip"><circle r="206"/></clipPath>
+    </defs>
+    <rect width="1440" height="1050" fill="url(#spaceBg)"/>
+    <ellipse cx="930" cy="500" rx="520" ry="420" fill="#00b6a8" opacity=".06" filter="url(#softGlow)"/>
+    <!-- distant constellations -->
+    <g fill="#ccfff7" opacity=".7">
+     <circle cx="130" cy="135" r="2"/><circle cx="245" cy="245" r="1.5"/><circle cx="340" cy="104" r="1.4"/><circle cx="470" cy="190" r="1.2"/><circle cx="590" cy="90" r="1.7"/><circle cx="1110" cy="120" r="1.8"/><circle cx="1290" cy="212" r="1.4"/><circle cx="1360" cy="370" r="1.8"/><circle cx="115" cy="495" r="1.5"/><circle cx="290" cy="650" r="1.1"/><circle cx="1080" cy="760" r="1.5"/><circle cx="1270" cy="850" r="1.8"/><circle cx="880" cy="160" r="1.1"/>
+    </g>
+    <g stroke="#70e7d8" stroke-opacity=".14" fill="none" stroke-width="1"><path d="M130 135L245 245L340 104"/><path d="M1110 120L1290 212L1360 370"/><path d="M880 160L1110 120"/></g>
+    <!-- ringed planet in background -->
+    <g class="planet-orbit-art" transform="translate(1010 375)">
+     <ellipse rx="376" ry="105" transform="rotate(-18)" fill="none" stroke="#1bafa9" stroke-width="56" opacity=".10" filter="url(#softGlow)"/>
+     <ellipse rx="348" ry="94" transform="rotate(-18)" fill="none" stroke="url(#ringBack)" stroke-width="31" opacity=".78"/>
+     <circle r="206" fill="url(#planetSkin)"/>
+     <g clip-path="url(#planetClip)" opacity=".34" fill="none" stroke="#c9fff1" stroke-width="22">
+      <path d="M-240 -105Q-82 -194 80 -105T250 -112"/><path d="M-250 -12Q-78 -92 82 -8T260 -4"/><path d="M-230 87Q-65 14 112 90T250 95"/><path d="M-188 170Q-33 113 118 174"/>
+     </g>
+     <circle r="206" fill="none" stroke="#9bfff1" stroke-opacity=".34" stroke-width="2"/>
+     <ellipse rx="376" ry="105" transform="rotate(-18)" fill="none" stroke="#b4fff3" stroke-width="3" opacity=".65"/>
+     <ellipse rx="348" ry="94" transform="rotate(-18)" fill="none" stroke="#e1fff7" stroke-width="1.5" opacity=".48"/>
+    </g>
+    <!-- smaller moons -->
+    <g class="moon-left"><circle cx="295" cy="510" r="47" fill="#0b6670"/><circle cx="278" cy="493" r="15" fill="#9affeb" opacity=".17"/><circle cx="310" cy="531" r="8" fill="#001e29" opacity=".35"/></g>
+    <g class="moon-far"><circle cx="1220" cy="720" r="23" fill="#2b8a8b" opacity=".7"/><circle cx="1212" cy="712" r="7" fill="#d0fff2" opacity=".24"/></g>
+    <!-- low horizon -->
+    <path d="M0 850Q190 786 380 845T760 832T1120 836T1440 804V1050H0Z" fill="#03141b"/>
+    <path d="M0 900Q190 840 390 891T790 882T1150 890T1440 852" fill="none" stroke="#0f6666" stroke-opacity=".35" stroke-width="3"/>
+    <g fill="#062c32" opacity=".8"><path d="M0 1050L0 900l40-70 30 55 38-105 48 135 50-83 55 118z"/><path d="M1040 1050l30-150 38 90 44-130 40 95 43-65 48 160z"/><path d="M1290 1050l38-115 40 70 40-105 32 68v82z"/></g>
+    <!-- glowing ground mist -->
+    <ellipse cx="840" cy="905" rx="490" ry="70" fill="#13c5b7" opacity=".12" filter="url(#softGlow)"/>
+    <!-- cat astronaut -->
+    <g class="astronaut" transform="translate(710 450)">
+     <ellipse cx="80" cy="500" rx="260" ry="35" fill="#00c6b7" opacity=".19" filter="url(#softGlow)"/>
+     <!-- backpack -->
+     <path d="M-76 242Q-143 251-148 337L-130 485Q-117 517-70 506L-16 480-25 265Z" fill="#082c3a" stroke="#50cabc" stroke-opacity=".62" stroke-width="6"/>
+     <rect x="-136" y="338" width="60" height="114" rx="22" fill="#155360" stroke="#73e8d9" stroke-opacity=".45" stroke-width="4"/>
+     <circle cx="-106" cy="365" r="9" fill="#3ce8d5" filter="url(#smallGlow)"/>
+     <!-- suit body -->
+     <path d="M-26 236Q-88 258-113 345L-91 488Q-72 527-8 540L174 537Q237 522 247 480L219 339Q193 268 131 237Z" fill="url(#suitGrad)" stroke="#8cefe1" stroke-opacity=".65" stroke-width="6"/>
+     <path d="M-76 329Q64 380 212 326M-77 440Q64 484 224 434" stroke="#b6fff0" stroke-opacity=".2" stroke-width="7" fill="none"/>
+     <path d="M2 260L2 520M143 255L143 520" stroke="#052633" stroke-width="12" opacity=".55"/>
+     <!-- chest panel -->
+     <rect x="45" y="365" width="75" height="91" rx="17" fill="#04232d" stroke="#62e6d7" stroke-width="4"/>
+     <circle cx="82" cy="397" r="14" fill="#38f0d9" filter="url(#smallGlow)"/><path d="M64 431h37" stroke="#7cf9e7" stroke-width="4" stroke-linecap="round"/>
+     <!-- arms -->
+     <path d="M-76 280Q-143 314-177 405Q-185 436-154 449Q-129 453-108 411L-39 338" fill="url(#suitGrad)" stroke="#7fe8dc" stroke-opacity=".65" stroke-width="6"/>
+     <path d="M193 281Q258 321 274 391Q281 426 251 442Q225 448 210 408L159 342" fill="url(#suitGrad)" stroke="#7fe8dc" stroke-opacity=".65" stroke-width="6"/>
+     <!-- gloves -->
+     <path d="M-173 414q-28 8-29 34t31 29q25-4 30-28l-8-28zM253 410q27 3 35 27t-16 39q-27 4-37-19l-1-26z" fill="#0b3442" stroke="#76eadd" stroke-width="4"/>
+     <!-- legs -->
+     <path d="M-18 491L-26 624Q-19 654 16 656L54 653 58 531M128 531L130 650Q143 671 185 660L212 641 190 489" fill="#103b4b" stroke="#74e9dc" stroke-opacity=".55" stroke-width="6"/>
+     <path d="M-30 637q-10 35 8 57h85q22-20 1-44l-24-13zM131 641q-6 28 11 54h80q17-27-4-48l-24-10z" fill="#062532" stroke="#65d9ce" stroke-width="5"/>
+     <!-- ears and head -->
+     <path d="M-73 119L-99 8Q-104-15-82-5L-2 43Q61 17 123 46L203-8Q226-20 220 9L194 132" fill="#0b4650" stroke="#96fff0" stroke-width="7" stroke-linejoin="round"/>
+     <path d="M-65 93L-79 22L-23 61M183 91L204 22L147 62" fill="#d2fff5" fill-opacity=".42"/>
+     <!-- helmet ring -->
+     <ellipse cx="59" cy="156" rx="169" ry="166" fill="#0b4650" stroke="#b1fff1" stroke-opacity=".8" stroke-width="9"/>
+     <ellipse cx="59" cy="156" rx="153" ry="150" fill="url(#helmetGrad)" stroke="#4ed9d1" stroke-opacity=".7" stroke-width="4"/>
+     <ellipse cx="59" cy="156" rx="137" ry="134" fill="url(#visorGlow)"/>
+     <!-- face -->
+     <path d="M-61 151Q-49 61 54 62Q160 62 180 157Q184 236 105 273Q15 297-49 239Q-72 202-61 151Z" fill="#b5d9cb"/>
+     <path d="M-54 153Q-48 83-8 68L-25 143Q-36 170-54 180M109 68Q161 90 173 156L137 147Q127 101 109 68" fill="#eaffdf" opacity=".55"/>
+     <!-- eyes -->
+     <ellipse cx="5" cy="173" rx="25" ry="32" fill="#09242c"/><ellipse cx="91" cy="173" rx="25" ry="32" fill="#09242c"/>
+     <ellipse cx="9" cy="180" rx="14" ry="22" fill="#24c6b5"/><ellipse cx="95" cy="180" rx="14" ry="22" fill="#24c6b5"/>
+     <ellipse cx="13" cy="177" rx="6" ry="14" fill="#00131b"/><ellipse cx="99" cy="177" rx="6" ry="14" fill="#00131b"/>
+     <circle cx="0" cy="164" r="7" fill="#fff"/><circle cx="86" cy="164" r="7" fill="#fff"/>
+     <path d="M44 210q15-13 30 0q-14 20-30 0" fill="#375d5e"/><path d="M58 226q-15 17-28 5M58 226q16 17 29 5" fill="none" stroke="#527c77" stroke-width="4" stroke-linecap="round"/>
+     <path d="M-4 139q13-12 26 0M80 139q13-12 26 0" stroke="#436b66" stroke-width="5" stroke-linecap="round" fill="none"/>
+     <!-- helmet highlights -->
+     <path d="M-84 104Q-51-4 74-5" stroke="#f0fff9" stroke-opacity=".45" stroke-width="10" stroke-linecap="round" fill="none"/>
+     <path d="M-92 190Q-85 264-20 295" stroke="#5fe6d9" stroke-opacity=".32" stroke-width="5" fill="none"/>
+     <!-- shoulder patches -->
+     <circle cx="-79" cy="300" r="13" fill="#d3e9a1"/><path d="M-85 300h12M-79 294v12" stroke="#214b4c" stroke-width="2"/>
+    </g>
+    <!-- foreground floating particles -->
+    <g fill="#8effed" opacity=".6"><circle cx="500" cy="740" r="3"/><circle cx="1110" cy="590" r="2"/><circle cx="390" cy="360" r="2"/><circle cx="930" cy="840" r="3"/><circle cx="1330" cy="570" r="2"/></g>
+   </svg>
+  </div>
+
+  <div class="hero-copy">
+   <div class="kicker">WELCOME TO TREASURE PLANET</div>
+   <h1>Find your place<br>among the <span>stars.</span></h1>
+   <p>Two league worlds. One universe of possibility. Choose your orbit and explore the next draw.</p>
+   <div class="hero-actions">
+    <button class="primary-button" data-go="leagues">Explore the leagues <span aria-hidden="true">↗</span></button>
+    <button class="secondary-button" data-go="profile">My profile</button>
+   </div>
+   <div class="hero-trust"><span class="trust-unit"><i class="trust-symbol">◇</i> Built on TON</span><span class="trust-unit"><i class="trust-symbol">✧</i> Transparent draw flow</span></div>
+  </div>
+
+  <div class="orbit-hotspots">
+   <button class="orbit-hotspot" data-go="leagues" data-focus-league="big"><i class="mini-planet big"></i><span><b class="hotspot-title">Big Prize</b><small class="hotspot-sub">13-day orbit</small></span></button>
+   <button class="orbit-hotspot" data-go="leagues" data-focus-league="small"><i class="mini-planet small"></i><span><b class="hotspot-title">Small Prize</b><small class="hotspot-sub">3-day orbit</small></span></button>
+   <button class="orbit-hotspot" data-go="invite"><i class="mini-planet reward"></i><span><b class="hotspot-title">Rewards</b><small class="hotspot-sub">Invite explorers</small></span></button>
+  </div>
+
+  <div class="hero-bottom-info">
+   <div class="hero-stat-group">
+    <div class="hero-stat"><small>League formats</small><strong>02</strong></div>
+    <div class="hero-stat"><small>Main winners / draw</small><strong>18</strong></div>
+    <div class="hero-stat"><small>TON ecosystem</small><strong>◎</strong></div>
+   </div>
+   <div class="hero-scroll"><i class="scroll-line"></i> Explore the universe</div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-leagues" data-view="leagues">
+ <div class="content-wrap">
+  <div class="page-heading"><div><div class="kicker">CHOOSE YOUR ORBIT</div><h2>Explore the leagues</h2><p>Select a competition to review its cycle, entry details and current status.</p></div><span class="preview-label">Interface preview · sample values</span></div>
+  <div class="card-grid">
+   <article class="league-card selected" data-league-card="big" tabindex="0">
+    <div class="card-top"><span class="tag">Flagship competition</span><span class="cycle">Every 13 days</span></div>
+    <h3 class="league-name">Big Prize</h3><p class="league-sub">The grand orbit for explorers aiming higher.</p>
+    <div class="metric-grid"><div><small class="metric-label">Sample prize pool</small><strong class="metric-value">2,450.80 <em>TON</em></strong></div><div><small class="metric-label">Illustrative entry</small><strong class="metric-value">1.00 <em>TON</em></strong></div></div>
+    <div class="card-foot"><div><small class="metric-label">Next draw · demo timer</small><div class="countdown" data-timer="big"><span class="time-block"><b>12</b><small>DAY</small></span><i class="time-sep">:</i><span class="time-block"><b>08</b><small>HR</small></span><i class="time-sep">:</i><span class="time-block"><b>42</b><small>MIN</small></span></div></div><button class="primary-button small-action" data-join="big">View details ↗</button></div>
+   </article>
+   <article class="league-card" data-league-card="small" tabindex="0">
+    <div class="card-top"><span class="tag">Quick-cycle competition</span><span class="cycle">Every 3 days</span></div>
+    <h3 class="league-name">Small Prize</h3><p class="league-sub">A closer orbit with a more frequent cycle.</p>
+    <div class="metric-grid"><div><small class="metric-label">Sample prize pool</small><strong class="metric-value">386.40 <em>TON</em></strong></div><div><small class="metric-label">Illustrative entry</small><strong class="metric-value">0.25 <em>TON</em></strong></div></div>
+    <div class="card-foot"><div><small class="metric-label">Next draw · demo timer</small><div class="countdown" data-timer="small"><span class="time-block"><b>02</b><small>DAY</small></span><i class="time-sep">:</i><span class="time-block"><b>11</b><small>HR</small></span><i class="time-sep">:</i><span class="time-block"><b>18</b><small>MIN</small></span></div></div><button class="secondary-button small-action" data-join="small">View details ↗</button></div>
+   </article>
+  </div>
+  <div class="info-grid">
+   <div class="info-tile"><small>Main winners per draw</small><strong>18</strong></div>
+   <div class="info-tile"><small>Referral tracking depth</small><strong>8 levels</strong></div>
+   <div class="info-tile"><small>Reward-eligible layers</small><strong>2</strong></div>
+   <div class="info-tile"><small>Blockchain network</small><strong>TON</strong></div>
+  </div>
+  <p class="disclaimer">Prize pools, entry amounts, participant counts and countdowns shown in this prototype are illustrative placeholders, not live lottery data or verified offers.</p>
+ </div>
+</section>
+
+<section class="page" id="page-activity" data-view="activity">
+ <div class="content-wrap">
+  <div class="page-heading"><div><div class="kicker">THE JOURNEY</div><h2>Activity & results</h2><p>Understand how participation moves from registration to draw results.</p></div><span class="preview-label">No live results connected</span></div>
+  <div class="two-col">
+   <div class="glass-card"><div class="card-title">How a draw works</div><p class="card-description">The platform flow described in the Treasure Planet project brief.</p>
+    <div class="winner-row"><i class="winner-avatar">01</i><div class="winner-meta"><strong>Choose a league</strong><small>Review the cycle and entry details.</small></div><span class="winner-value">→</span></div>
+    <div class="winner-row"><i class="winner-avatar alt">02</i><div class="winner-meta"><strong>Confirm participation</strong><small>Pay the entry through a TON wallet.</small></div><span class="winner-value">→</span></div>
+    <div class="winner-row"><i class="winner-avatar gold">03</i><div class="winner-meta"><strong>Follow the result</strong><small>Admins confirm results before notification.</small></div><span class="winner-value">✓</span></div>
+    <p class="disclaimer">This prototype does not connect to a live draw, transaction ledger or administrator panel.</p>
+   </div>
+   <div class="glass-card"><div class="card-title">Winner distribution</div><p class="card-description">Distribution proportions stated in the project brief.</p>
+    <div class="winner-row"><div class="winner-meta"><strong>Main winners</strong><small>18 selected winners</small></div><span class="winner-value">60%</span></div>
+    <div class="winner-row"><div class="winner-meta"><strong>Referral allocation</strong><small>First and second layers</small></div><span class="winner-value">20%</span></div>
+    <div class="winner-row"><div class="winner-meta"><strong>Inside referral allocation</strong><small>Layer 1 · Layer 2 · Platform wallet</small></div><span class="winner-value">60 / 30 / 10</span></div>
+    <p class="disclaimer">The project brief does not specify the remaining share of the overall prize pool. Final allocation rules should be confirmed before launch.</p>
+   </div>
+  </div>
+  <div class="steps-grid" style="margin-top:15px">
+   <article class="step-card"><div class="step-number">01 / PROFILE</div><div class="step-icon">◎</div><h3>Create your profile</h3><p>Set a nickname and date of birth. A TON wallet is required before lottery participation.</p></article>
+   <article class="step-card"><div class="step-number">02 / PARTICIPATE</div><div class="step-icon">✧</div><h3>Enter a league</h3><p>Select a competition and confirm its entry through a TON blockchain transaction.</p></article>
+   <article class="step-card"><div class="step-number">03 / RESULTS</div><div class="step-icon">◇</div><h3>Discover the outcome</h3><p>After confirmation, winners are notified and prizes are sent to their TON wallets.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-invite" data-view="invite">
+ <div class="content-wrap">
+  <div class="page-heading"><div><div class="kicker">GROW YOUR CONSTELLATION</div><h2>Invite & rewards</h2><p>Share your invitation link and follow your referral network.</p></div><span class="preview-label">Preview network</span></div>
+  <div class="two-col">
+   <div class="glass-card">
+    <div class="card-title">Your invitation link</div><p class="card-description">A sample link for the interface preview. A real user-specific link will come from the backend.</p>
+    <div class="invite-code-row"><span class="invite-code" id="inviteUrl">https://t.me/treasureplanet?start=EXPLORER01</span><button class="primary-button small-action" id="copyInvite">Copy link</button></div>
+    <div class="info-grid" style="grid-template-columns:repeat(2,1fr)"><div class="info-tile"><small>Sample direct invites</small><strong>12</strong></div><div class="info-tile"><small>Network tracked</small><strong>24</strong></div></div>
+   </div>
+   <div class="glass-card">
+    <div class="card-title">How referral rewards work</div><p class="card-description">The system tracks up to eight levels; only the first two layers are used for winner rewards according to the project brief.</p>
+    <div class="winner-row"><div class="winner-meta"><strong>Layer 1</strong><small>Direct referrals</small></div><span class="winner-value">Eligible</span></div>
+    <div class="winner-row"><div class="winner-meta"><strong>Layer 2</strong><small>Referrals of your referrals</small></div><span class="winner-value">Eligible</span></div>
+    <div class="winner-row"><div class="winner-meta"><strong>Layers 3–8</strong><small>Network tracking</small></div><span class="winner-value">Tracking</span></div>
+   </div>
+  </div>
+  <div class="glass-card" style="margin-top:15px">
+   <div class="card-title">Your referral universe</div><p class="card-description">Eight tracked layers. The diagram below is a visual sample, not connected referral data.</p>
+   <div class="layers">
+    <div class="layer"><strong>L1</strong><small>Direct</small></div><div class="layer"><strong>L2</strong><small>Second</small></div><div class="layer"><strong>L3</strong><small>Track</small></div><div class="layer"><strong>L4</strong><small>Track</small></div>
+    <div class="layer"><strong>L5</strong><small>Track</small></div><div class="layer"><strong>L6</strong><small>Track</small></div><div class="layer"><strong>L7</strong><small>Track</small></div><div class="layer"><strong>L8</strong><small>Track</small></div>
+   </div>
+   <p class="layer-note">Reward eligibility shown here follows the stated distinction between the first two layers and the remaining tracking layers. Actual reward calculations require backend rules and verified participation events.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-profile" data-view="profile">
+ <div class="content-wrap">
+  <div class="page-heading"><div><div class="kicker">YOUR SPACE, YOUR DETAILS</div><h2>Explorer profile</h2><p>Manage your display name and review your wallet connection status.</p></div><span class="preview-label">Local preview</span></div>
+  <div class="two-col">
+   <div class="glass-card">
+    <div class="profile-top" style="padding:0 0 18px"><div class="profile-avatar" id="profileAvatar">E</div><div><div class="profile-name" id="profileName">Explorer 001</div><div class="profile-sub">Treasure Planet explorer</div></div></div>
+    <form id="profileForm">
+     <div class="form-field"><label for="nickname">Explorer nickname</label><input id="nickname" name="nickname" maxlength="24" value="Explorer 001" autocomplete="nickname"></div>
+     <div class="form-field"><label for="birthdate">Date of birth</label><input id="birthdate" name="birthdate" type="date"></div>
+     <button class="primary-button" type="submit">Save profile</button>
+    </form>
+   </div>
+   <div class="glass-card">
+    <div class="card-title">Wallet connection</div><p class="card-description">A wallet address is required before joining a lottery. Connection is not enabled in this static HTML prototype.</p>
+    <div class="account-row"><span>Network</span><strong>TON</strong></div>
+    <div class="account-row"><span>Wallet status</span><strong id="walletStatus">Not connected</strong></div>
+    <div class="account-row"><span>Wallet address</span><strong id="walletAddress">—</strong></div>
+    <button class="secondary-button" id="walletProfile">Connect TON wallet ↗</button>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <button class="nav-item active" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+ <button class="nav-item" data-tab="leagues"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1v2M12 21v2"/></svg><span>Leagues</span></button>
+ <button class="nav-item" data-tab="activity"><svg viewBox="0 0 24 24"><path d="m12 2 2.4 6.7L21 11l-6.6 2.3L12 20l-2.4-6.7L3 11l6.6-2.3z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg><span>Activity</span></button>
+ <button class="nav-item" data-tab="invite"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Invite</span></button>
+ <button class="nav-item" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+  <div class="modal-icon" id="modalIcon">✦</div><h3 id="modalTitle">Explore this league</h3><p id="modalText">Review the details before proceeding.</p>
+  <div class="modal-summary"><span id="modalLabel">League</span><strong id="modalValue">Big Prize</strong></div>
+  <div class="modal-actions"><button class="secondary-button" id="modalCancel">Close</button><button class="primary-button" id="modalConfirm">Continue</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // Ambient starfield, generated locally without external libraries.
+ const canvas = document.getElementById('starfield');
+ const ctx = canvas.getContext('2d');
+ let stars = [], w=0, h=0, dpr=1, raf=0;
+ function resizeStars(){
+  w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.min(170,Math.max(65,Math.floor(w*h/8500)));
+  stars=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.25+.25,a:Math.random()*6.28,s:.001+Math.random()*.006,depth:.15+Math.random()*.85}));
+ }
+ function drawStars(){
+  ctx.clearRect(0,0,w,h);
+  for(const p of stars){
+   p.a+=p.s;
+   const alpha=.16+(Math.sin(p.a)+1)*.23;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+   ctx.fillStyle=`rgba(190,255,247,${alpha*p.depth})`;ctx.fill();
+  }
+  if(!reduced)raf=requestAnimationFrame(drawStars);
+ }
+ resizeStars();drawStars();addEventListener('resize',resizeStars,{passive:true});
+ if(reduced)cancelAnimationFrame(raf);
+
+ const pages=['home','leagues','activity','invite','profile'];
+ const toastEl=document.getElementById('toast');
+ let toastTimer;
+ function toast(message){
+  toastEl.textContent=message;toastEl.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600);
+ }
+ function navigate(page){
+  if(!pages.includes(page))return;
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.dataset.view===page));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.tab===page));
+  window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+  if(page==='leagues' && selectedLeague) focusLeague(selectedLeague);
+ }
+ document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.tab)));
+ document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>{
+  const page=el.dataset.go;navigate(page);
+  if(el.dataset.focusLeague)focusLeague(el.dataset.focusLeague);
+ }));
+ document.querySelectorAll('.brand').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();navigate('home')}));
+ let selectedLeague='big';
+ function focusLeague(which){
+  selectedLeague=which;
+  document.querySelectorAll('[data-league-card]').forEach(card=>card.classList.toggle('selected',card.dataset.leagueCard===which));
+ }
+ document.querySelectorAll('[data-league-card]').forEach(card=>{
+  card.addEventListener('click',e=>{if(!e.target.closest('button'))focusLeague(card.dataset.leagueCard)});
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusLeague(card.dataset.leagueCard)}});
+ });
+ const modal=document.getElementById('modalBackdrop');
+ const modalTitle=document.getElementById('modalTitle'),modalText=document.getElementById('modalText');
+ const modalLabel=document.getElementById('modalLabel'),modalValue=document.getElementById('modalValue');
+ function openModal({title,text,label,value,confirm='Understood'}){
+  modalTitle.textContent=title;modalText.textContent=text;modalLabel.textContent=label;modalValue.textContent=value;
+  document.getElementById('modalConfirm').textContent=confirm;modal.classList.add('open');
+ }
+ function closeModal(){modal.classList.remove('open')}
+ document.getElementById('modalClose').addEventListener('click',closeModal);
+ document.getElementById('modalCancel').addEventListener('click',closeModal);
+ document.getElementById('modalConfirm').addEventListener('click',closeModal);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+ const leagueDetails={
+  big:{name:'Big Prize',cycle:'Every 13 days',fee:'1.00 TON'},
+  small:{name:'Small Prize',cycle:'Every 3 days',fee:'0.25 TON'}
+ };
+ document.querySelectorAll('[data-join]').forEach(btn=>btn.addEventListener('click',e=>{
+  e.stopPropagation();const item=leagueDetails[btn.dataset.join];focusLeague(btn.dataset.join);
+  openModal({title:`${item.name} · League details`,text:`This is a front-end preview of the participation flow. A connected TON wallet, live league data and verified backend are required before a real entry can be made.`,label:`${item.cycle} · Illustrative entry`,value:item.fee,confirm:'Got it'});
+ }));
+ function walletPreview(){
+  openModal({title:'Connect your TON wallet',text:'TON Connect is not wired into this standalone HTML yet. In production, this action will open the wallet approval flow and show the verified wallet address after connection.',label:'Network',value:'TON · Preview only',confirm:'Close'});
+ }
+ document.getElementById('walletTop').addEventListener('click',walletPreview);
+ document.getElementById('walletProfile').addEventListener('click',walletPreview);
+ async function copyText(value){
+  try{await navigator.clipboard.writeText(value);toast('Invitation link copied.')}
+  catch{const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Invitation link copied.')}
+ }
+ document.getElementById('copyInvite').addEventListener('click',()=>copyText(document.getElementById('inviteUrl').textContent));
+ // Profile edits remain local in this prototype.
+ const profileForm=document.getElementById('profileForm');
+ profileForm.addEventListener('submit',e=>{
+  e.preventDefault();const name=document.getElementById('nickname').value.trim()||'Explorer';
+  document.getElementById('profileName').textContent=name;
+  document.getElementById('profileAvatar').textContent=name.slice(0,1).toUpperCase();
+  try{localStorage.setItem('tp_nickname',name)}catch{}
+  toast('Profile saved on this device.');
+ });
+ try{
+  const saved=localStorage.getItem('tp_nickname');
+  if(saved){document.getElementById('nickname').value=saved;document.getElementById('profileName').textContent=saved;document.getElementById('profileAvatar').textContent=saved.slice(0,1).toUpperCase()}
+ }catch{}
+ // Simple demo countdowns, intentionally labelled as illustrative.
+ const counters={big:12*86400+8*3600+42*60,small:2*86400+11*3600+18*60};
+ function updateTimers(){
+  Object.keys(counters).forEach(key=>{
+   const el=document.querySelector(`[data-timer="${key}"]`);if(!el)return;
+   let t=counters[key];const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60);
+   const nums=[d,h,m];el.querySelectorAll('.time-block b').forEach((node,i)=>node.textContent=String(nums[i]).padStart(2,'0'));
+   counters[key]=t>0?t-1:(key==='big'?13:3)*86400;
+  });
+ }
+ updateTimers();setInterval(updateTimers,60000);
+ // Gentle parallax on desktop, with no pointer tracking on touch devices.
+ if(!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches){
+  let pending=false,mx=0,my=0;
+  addEventListener('pointermove',e=>{
+   mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);
+   if(pending)return;pending=true;
+   requestAnimationFrame(()=>{
+    document.querySelector('.universe-svg').style.transform=`scale(1.045) translate3d(${mx*-10}px,${my*-8}px,0)`;
+    pending=false;
+   });
+  },{passive:true});
+ }
+})();
+</script>
+</body>
+</html>
