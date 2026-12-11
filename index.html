@@ -1,512 +1,297 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#090f1d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>نبض | بازار و محاسبات</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #090f1d;
-      --bg2: #0d1526;
-      --surface: rgba(22, 32, 52, .78);
-      --surface-2: #17233a;
-      --surface-3: #1d2b45;
-      --line: rgba(199, 215, 241, .09);
-      --text: #f2f5fc;
-      --muted: #91a0ba;
-      --gold: #e6c27b;
-      --gold-2: #b88d4b;
-      --green: #57d6a0;
-      --red: #ff7b83;
-      --blue: #8eb6ff;
-      --shadow: 0 18px 48px rgba(0,0,0,.24);
-      --radius: 24px;
-    }
-    * { box-sizing: border-box; }
-    html { background: var(--bg); scroll-behavior: smooth; }
-    body {
-      margin: 0; min-height: 100vh; color: var(--text); font-family: Vazirmatn, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(ellipse at 87% -10%, rgba(80, 107, 160, .22), transparent 35%),
-                  radial-gradient(ellipse at -5% 38%, rgba(180, 139, 73, .10), transparent 32%),
-                  linear-gradient(180deg, #0b1322 0%, #080e1a 72%);
-      -webkit-font-smoothing: antialiased;
-    }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    .app-shell { width: min(100%, 520px); margin: 0 auto; min-height: 100vh; padding: max(16px, env(safe-area-inset-top)) 17px calc(108px + env(safe-area-inset-bottom)); }
-    .topbar { display:flex; align-items:center; justify-content:space-between; margin: 3px 1px 22px; }
-    .brand { display:flex; align-items:center; gap:11px; }
-    .brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:14px; color:#151a22; background:linear-gradient(145deg,#f3d89e,#ba8e4a); box-shadow:0 7px 22px rgba(212,171,103,.18); }
-    .brand-mark svg { width:23px; height:23px; }
-    .brand-name { font-size:17px; font-weight:800; letter-spacing:-.4px; line-height:1.15; }
-    .brand-sub { display:block; color:var(--muted); font-size:10px; font-weight:500; letter-spacing:1.9px; direction:ltr; text-align:right; margin-top:3px; }
-    .top-actions { display:flex; align-items:center; gap:8px; }
-    .icon-btn { width:39px; height:39px; display:grid; place-items:center; border:1px solid var(--line); border-radius:14px; color:#c8d3e6; background:rgba(255,255,255,.035); }
-    .icon-btn svg { width:17px; height:17px; }
-    .status-pill { display:flex; align-items:center; gap:7px; color:var(--muted); padding:7px 10px; border:1px solid var(--line); border-radius:99px; font-size:10px; background:rgba(255,255,255,.025); }
-    .status-dot { width:6px; height:6px; border-radius:50%; background:#67748a; box-shadow:0 0 0 3px rgba(103,116,138,.12); }
-    .status-pill.live .status-dot { background:var(--green); box-shadow:0 0 0 3px rgba(87,214,160,.12); }
-    .status-pill.stale .status-dot { background:var(--gold); box-shadow:0 0 0 3px rgba(230,194,123,.12); }
-    .page { display:none; animation:appear .24s ease; }
-    .page.active { display:block; }
-    @keyframes appear { from { opacity:0; transform:translateY(7px); } to {opacity:1; transform:none;} }
-    .eyebrow { color:var(--gold); font-size:10px; font-weight:700; letter-spacing:.7px; }
-    .page-heading { display:flex; justify-content:space-between; align-items:flex-end; margin:4px 2px 15px; }
-    .page-heading h1 { margin:4px 0 0; font-size:23px; letter-spacing:-.7px; font-weight:800; }
-    .subcopy { color:var(--muted); font-size:11px; margin-top:3px; }
-    .hero-card { position:relative; overflow:hidden; padding:20px; border:1px solid rgba(231,198,135,.19); border-radius:27px; background:linear-gradient(132deg,rgba(49,57,72,.92),rgba(22,31,49,.97) 48%,rgba(16,25,42,.98)); box-shadow:var(--shadow); }
-    .hero-card:before { content:""; position:absolute; width:230px; height:230px; border-radius:50%; left:-72px; top:-104px; border:1px solid rgba(232,198,128,.10); box-shadow:0 0 0 19px rgba(232,198,128,.025),0 0 0 39px rgba(232,198,128,.018); }
-    .hero-top { position:relative; display:flex; justify-content:space-between; align-items:center; }
-    .hero-label { font-size:11px; color:#c6d0df; }
-    .source-tag { display:flex; gap:6px; align-items:center; font-size:9px; color:#e7d0a6; padding:5px 8px; background:rgba(230,194,123,.09); border:1px solid rgba(230,194,123,.16); border-radius:99px; }
-    .source-tag svg { width:12px; height:12px; }
-    .hero-price { position:relative; margin:13px 0 3px; font-size:31px; font-weight:800; letter-spacing:-.8px; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
-    .hero-unit { color:#aebbd0; font-size:10px; }
-    .hero-foot { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,.08); margin-top:15px; padding-top:13px; }
-    .hero-foot .hint { color:#aebbd0; font-size:10px; }
-    .live-change { display:inline-flex; align-items:center; gap:4px; direction:ltr; font-size:11px; font-weight:700; }
-    .up { color:var(--green)!important; } .down { color:var(--red)!important; } .neutral { color:var(--muted)!important; }
-    .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin:13px 0 24px; }
-    .metric-card { min-width:0; padding:14px; border-radius:20px; border:1px solid var(--line); background:linear-gradient(150deg,rgba(27,41,64,.78),rgba(17,27,45,.8)); }
-    .metric-head { display:flex; justify-content:space-between; align-items:center; gap:6px; color:#b6c2d6; font-size:10px; }
-    .metric-icon { width:26px;height:26px; display:grid;place-items:center; border-radius:9px; color:var(--gold); background:rgba(230,194,123,.10); font-size:13px; }
-    .metric-value { margin-top:10px; font-size:18px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
-    .metric-unit { color:var(--muted); font-size:9px; margin-top:2px; }
-    .section-head { display:flex; justify-content:space-between; align-items:center; margin:0 2px 11px; }
-    .section-head h2 { font-size:14px; margin:0; font-weight:700; }
-    .text-link { border:0; background:none; color:var(--gold); font-size:10px; padding:5px; }
-    .asset-list { border:1px solid var(--line); border-radius:21px; overflow:hidden; background:rgba(20,30,48,.65); }
-    .asset-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-bottom:1px solid rgba(210,222,242,.055); }
-    .asset-row:last-child { border-bottom:0; }
-    .asset-left { display:flex; align-items:center; gap:10px; min-width:0; }
-    .asset-icon { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:12px; font-size:14px; background:rgba(230,194,123,.09); color:var(--gold); }
-    .asset-name { font-size:11px; font-weight:650; }
-    .asset-code { font-size:9px; color:var(--muted); direction:ltr; text-align:right; }
-    .asset-right { text-align:left; direction:ltr; min-width:0; }
-    .asset-price { font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .asset-change { font-size:9px; margin-top:2px; }
-    .quick-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:22px 0 7px; }
-    .quick-card { display:flex; align-items:center; gap:11px; text-align:right; padding:13px; border:1px solid var(--line); border-radius:18px; background:rgba(21,32,51,.74); color:var(--text); }
-    .quick-icon { width:37px;height:37px; flex:0 0 37px; display:grid;place-items:center; border-radius:12px; color:#172033; background:linear-gradient(145deg,#f2d89e,#c29a5c); }
-    .quick-icon svg { width:18px;height:18px; }
-    .quick-title { font-size:11px; font-weight:700; }
-    .quick-desc { font-size:9px; color:var(--muted); margin-top:2px; }
-    .card { padding:17px; border:1px solid var(--line); border-radius:23px; background:linear-gradient(145deg,rgba(24,37,59,.9),rgba(15,25,42,.94)); box-shadow:0 12px 32px rgba(0,0,0,.12); margin-bottom:13px; }
-    .card-title { display:flex; align-items:center; gap:9px; margin-bottom:13px; }
-    .card-title-icon { width:34px;height:34px;display:grid;place-items:center;border-radius:12px;color:var(--gold);background:rgba(230,194,123,.10); }
-    .card-title-icon svg { width:18px;height:18px; }
-    .card-title strong { display:block;font-size:12px; }
-    .card-title span { display:block;color:var(--muted);font-size:9px;margin-top:1px; }
-    .segmented { display:flex; gap:4px; padding:4px; background:rgba(5,11,21,.55); border:1px solid var(--line); border-radius:15px; margin-bottom:14px; }
-    .seg-btn { flex:1; padding:9px 5px; border:0; border-radius:11px; background:transparent; color:var(--muted); font-size:10px; font-weight:650; }
-    .seg-btn.active { color:#1b2330; background:linear-gradient(135deg,#f0d69d,#c59b5b); box-shadow:0 4px 12px rgba(195,153,87,.16); }
-    .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .field { display:block; min-width:0; margin-bottom:11px; }
-    .field.full { grid-column:1/-1; }
-    .field label { display:block; color:#aebbd0; font-size:10px; margin:0 2px 6px; }
-    .field input, .field select { width:100%; min-width:0; height:45px; padding:0 12px; color:var(--text); outline:none; border:1px solid rgba(198,215,242,.12); border-radius:13px; background:rgba(4,10,19,.48); font-size:12px; font-weight:600; transition:.2s; }
-    .field input:focus, .field select:focus { border-color:rgba(230,194,123,.55); box-shadow:0 0 0 3px rgba(230,194,123,.08); }
-    .field input::placeholder { color:#5f6c82; font-weight:400; }
-    .field select { appearance:none; background-image:linear-gradient(45deg,transparent 50%,#a7b3c9 50%),linear-gradient(135deg,#a7b3c9 50%,transparent 50%); background-position: left 15px center,left 10px center; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
-    .field select option { background:#101a2c; }
-    .primary-btn { width:100%; height:47px; display:flex; justify-content:center; align-items:center; gap:8px; color:#1d2634; border:0; border-radius:14px; background:linear-gradient(125deg,#f1d89f,#c69c5c); box-shadow:0 8px 18px rgba(203,163,99,.13); font-size:12px; font-weight:800; }
-    .primary-btn:active { transform:scale(.99); }
-    .primary-btn svg { width:17px;height:17px; }
-    .result-panel { position:relative; overflow:hidden; margin-top:13px; padding:15px; border-radius:17px; border:1px solid rgba(230,194,123,.17); background:linear-gradient(135deg,rgba(230,194,123,.09),rgba(21,34,54,.45)); }
-    .result-label { color:#b7c2d5; font-size:10px; }
-    .result-value { margin-top:5px; font-size:21px; font-weight:800; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
-    .result-meta { display:flex; justify-content:space-between; gap:8px; margin-top:8px; color:var(--muted); font-size:9px; }
-    .result-meta strong { color:#e7cd99; font-size:10px; }
-    .formula-note { color:#7888a2; font-size:9px; line-height:1.9; margin:11px 2px 0; }
-    .bubble-summary { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
-    .mini-result { padding:11px; border:1px solid var(--line); border-radius:14px; background:rgba(3,10,20,.26); }
-    .mini-result span { display:block; color:var(--muted); font-size:9px; }
-    .mini-result strong { display:block; margin-top:5px; font-size:13px; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
-    .data-note { display:flex; align-items:flex-start; gap:7px; color:#8d9bb2; font-size:9px; line-height:1.8; margin:10px 2px 0; }
-    .data-note svg { flex:0 0 13px; width:13px;height:13px; margin-top:2px; color:var(--gold); }
-    .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
-    .search-wrap { position:relative; flex:1; }
-    .search-wrap svg { position:absolute; right:12px; top:50%; transform:translateY(-50%); width:15px; color:#8392aa; }
-    .search-wrap input { width:100%; height:42px; padding:0 37px 0 12px; color:var(--text); outline:none; border:1px solid var(--line); border-radius:13px; background:rgba(19,30,49,.8); font-size:11px; }
-    .unit-toggle { display:flex; align-items:center; height:42px; padding:3px; border:1px solid var(--line); border-radius:13px; background:rgba(19,30,49,.8); }
-    .unit-toggle button { height:34px; min-width:39px; border:0; border-radius:10px; background:transparent; color:var(--muted); font-size:9px; }
-    .unit-toggle button.active { color:#202a39; background:var(--gold); font-weight:800; }
-    .currency-list { border:1px solid var(--line); border-radius:20px; overflow:hidden; background:rgba(20,30,48,.65); }
-    .empty-state { text-align:center; padding:29px 18px; color:var(--muted); font-size:11px; line-height:2; }
-    .empty-icon { width:47px;height:47px;display:grid;place-items:center;border-radius:16px;margin:0 auto 10px;color:var(--gold);background:rgba(230,194,123,.09); }
-    .empty-icon svg { width:22px;height:22px; }
-    .refresh-note { text-align:center; color:#75849d; font-size:9px; padding:13px 8px 0; }
-    .bottom-nav { position:fixed; z-index:20; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,520px); padding:9px 18px calc(10px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(8,14,26,.90),rgba(8,14,26,.98)); backdrop-filter:blur(20px); border-top:1px solid rgba(191,210,239,.08); display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
-    .nav-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 5px 4px; border:0; border-radius:14px; color:#72819a; background:transparent; font-size:9px; font-weight:600; }
-    .nav-btn svg { width:19px;height:19px; stroke-width:1.8; }
-    .nav-btn.active { color:var(--gold); background:rgba(230,194,123,.075); }
-    .toast { position:fixed; z-index:50; left:50%; bottom:calc(94px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); opacity:0; pointer-events:none; padding:10px 14px; border:1px solid rgba(230,194,123,.2); border-radius:13px; background:#1b2940; color:#f0d9ac; font-size:10px; white-space:nowrap; transition:.2s; box-shadow:var(--shadow); }
-    .toast.show { opacity:1; transform:translate(-50%,0); }
-    .footnote { text-align:center; color:#687891; font-size:9px; line-height:1.9; margin:17px 5px 0; }
-    .loading-shimmer { background:linear-gradient(90deg,rgba(255,255,255,.025),rgba(255,255,255,.07),rgba(255,255,255,.025)); background-size:200% 100%; animation:shimmer 1.4s linear infinite; border-radius:8px; }
-    @keyframes shimmer { to {background-position:-200% 0;} }
-    @media (min-width:520px) { .app-shell { padding-top:24px; } .bottom-nav { border-left:1px solid var(--line); border-right:1px solid var(--line); border-radius:20px 20px 0 0; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<meta name="description" content="نبض بازار؛ قیمت ارز، طلا، سکه، رمزارز و نمودار تاریخی واقعی بازار">
+<title>نبض بازار | NEBZ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#071222;--bg2:#0b1a2e;--panel:#10223a;--panel2:#142943;--line:rgba(195,215,242,.12);--text:#f4f7fc;--muted:#9aabc1;--gold:#e8c477;--gold2:#b88a3d;--blue:#6cbcff;--green:#3bd3a0;--red:#ff7584;--r:20px;--shadow:0 18px 48px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#173b5b 0,transparent 38%),radial-gradient(ellipse at -10% 45%,#102744 0,transparent 34%),var(--bg);color:var(--text);font-family:'Vazirmatn',Tahoma,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ccaff;outline-offset:3px}.app{max-width:1180px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}.brandmark{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#193c5b,#081629);border:1px solid rgba(232,196,119,.5);display:grid;place-items:center;color:var(--gold);font-size:23px;font-weight:800;box-shadow:0 6px 24px #0006}.brandname{font-weight:800;letter-spacing:1px;font-size:19px}.tagline{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:1px}.topright{display:flex;align-items:center;gap:8px}.iconbtn{border:1px solid var(--line);background:#10233b;color:var(--text);border-radius:13px;padding:8px 13px;min-height:42px;font-size:18px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}.dot.live{background:var(--green);box-shadow:0 0 12px #3bd3a0}.dot.bad{background:var(--red)}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(232,196,119,.25);border-radius:26px;padding:22px;background:linear-gradient(120deg,rgba(24,49,76,.97),rgba(9,24,43,.96));box-shadow:var(--shadow);margin-bottom:16px}.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #e8c47720;border-radius:50%;left:-95px;top:-145px;box-shadow:0 0 0 25px #e8c47708,0 0 0 55px #e8c47706}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1px}.herohead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:relative;z-index:1}.hero h1{font-size:clamp(22px,5vw,34px);line-height:1.55;margin:7px 0 5px;max-width:600px}.hero p{color:#b4c3d6;font-size:12px;line-height:1.9;margin:0;max-width:520px}.heroaction{border:1px solid #e8c47788;background:linear-gradient(130deg,#f3d996,#c99b4d);color:#182438;border-radius:14px;padding:11px 15px;font-weight:800;white-space:nowrap;position:relative;z-index:2;font-size:11px}.herofoot{display:flex;gap:20px;flex-wrap:wrap;margin-top:19px;position:relative;z-index:1}.hero-stat{min-width:105px}.hero-stat small{display:block;color:#aabbd0;font-size:10px}.hero-stat strong{font-size:15px;display:block;margin-top:4px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:25px 2px 12px}.sectionhead h2{font-size:16px;margin:0}.sectionhead p{font-size:10px;color:var(--muted);margin:4px 0 0}.linkbtn{border:0;background:none;color:var(--gold);font-size:11px;padding:7px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.asset{background:linear-gradient(145deg,#142943,#0d1d32);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0;position:relative;overflow:hidden}.asset:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(transparent,var(--gold),transparent);opacity:.5}.asset-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.asset-icon{width:31px;height:31px;border-radius:11px;background:#e8c47716;color:var(--gold);display:grid;place-items:center;font-weight:800}.asset-name{font-size:11px;color:#c5d2e2;margin-top:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.asset-price{font-size:clamp(14px,2.4vw,19px);font-weight:800;margin-top:5px;letter-spacing:-.3px;white-space:nowrap}.asset-unit{font-size:9px;color:var(--muted);margin-top:3px}.change{font-size:9px;font-weight:700;white-space:nowrap}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--muted)}
+.panel{background:linear-gradient(145deg,rgba(18,39,64,.96),rgba(10,26,45,.96));border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:0 8px 26px #0002}.chart-panel{margin-bottom:13px}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chart-head strong{font-size:14px}.chart-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.chart-select,.select{background:#09192b;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 10px;font-size:11px;max-width:100%}.range-tabs{display:flex;gap:3px;background:#081729;padding:3px;border-radius:10px}.range-tabs button{border:0;background:transparent;color:var(--muted);padding:6px 8px;border-radius:8px;font-size:10px}.range-tabs button.active{background:#29415e;color:#fff}.chart-summary{display:flex;gap:18px;flex-wrap:wrap;margin-top:13px}.chart-summary div{min-width:72px}.chart-summary small{display:block;color:var(--muted);font-size:9px}.chart-summary strong{display:block;font-size:12px;margin-top:3px}.chart-wrap{height:220px;margin-top:10px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(180deg,#1d3b5a35,transparent)}.chart-wrap svg{width:100%;height:100%;display:block;touch-action:pan-y}.chart-tip{position:absolute;top:8px;right:8px;padding:7px 9px;border-radius:10px;background:#081629eF;border:1px solid var(--line);font-size:10px;color:var(--text);pointer-events:none;display:none}.chart-meta{font-size:9px;color:var(--muted);margin-top:8px;line-height:1.8}.market-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.insights{display:grid;gap:9px}.insight{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:14px;background:#0b1c30}.insighticon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#e8c47718;color:var(--gold);flex:none}.insight strong{display:block;font-size:11px}.insight span{display:block;color:var(--muted);font-size:9px;line-height:1.8;margin-top:4px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.search{flex:1;min-width:0;background:#09192b;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:11px 13px;font-size:12px}.list{display:grid;gap:7px}.rowitem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px;border:1px solid var(--line);background:#0d2036;border-radius:13px}.rowname{font-size:11px;font-weight:700}.rowsub{font-size:9px;color:var(--muted);margin-top:3px}.rowprice{text-align:left;font-size:11px;font-weight:700;white-space:nowrap}.rowchange{font-size:9px;text-align:left;white-space:nowrap}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.toolcard{padding:16px;border-radius:18px;background:linear-gradient(145deg,#172e49,#0c1d32);border:1px solid var(--line);text-align:right;color:var(--text);min-height:118px}.toolcard .symbol{font-size:22px;color:var(--gold)}.toolcard strong{display:block;font-size:12px;margin:9px 0 4px}.toolcard span{font-size:9px;color:var(--muted);line-height:1.7}
+.page{display:none}.page.active{display:block}.nav{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#081629ed;backdrop-filter:blur(20px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px}.nav button{flex:1;max-width:180px;border:0;background:transparent;color:var(--muted);border-radius:13px;padding:8px 5px;font-size:10px;display:grid;justify-items:center;gap:3px}.nav button b{font-size:17px;font-weight:500}.nav button.active{color:var(--gold);background:#e8c47712}
+.calcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.calcbox h3{margin:0 0 5px;font-size:14px}.calcbox p{margin:0 0 13px;color:var(--muted);font-size:10px;line-height:1.8}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:10px;color:#c7d4e4}.field input,.field select{width:100%;background:#08192b;border:1px solid #38506b;color:#fff;border-radius:12px;padding:11px;direction:rtl;font-size:12px}.result{border:1px solid #e8c47740;background:#e8c4770c;border-radius:14px;padding:12px;margin-top:12px}.result small{color:var(--muted);font-size:9px}.result strong{display:block;color:var(--gold);font-size:18px;margin-top:5px}.primary{width:100%;border:0;border-radius:12px;background:linear-gradient(130deg,#f1d58f,#c79543);color:#17253a;padding:11px;font-weight:800;margin-top:8px;font-size:11px}.secondary{border:1px solid var(--line);background:#132a44;color:var(--text);border-radius:12px;padding:9px 12px;font-size:11px}
+.statebox{padding:25px 15px;text-align:center;border:1px dashed #526780;border-radius:16px;color:var(--muted);font-size:11px;line-height:1.8}.statebox strong{display:block;color:var(--text);margin-bottom:5px}.skeleton{height:66px;border-radius:14px;background:linear-gradient(90deg,#10233a,#1c3551,#10233a);background-size:200% 100%;animation:shine 1.4s infinite}@keyframes shine{to{background-position:-200% 0}}.foot{text-align:center;color:#71849d;font-size:9px;margin:23px 0 5px;line-height:1.9}
+@media(max-width:700px){.app{padding-left:12px;padding-right:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-layout{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:18px}.heroaction{padding:9px 11px;font-size:10px}.herofoot{gap:13px}.calcgrid{grid-template-columns:1fr}.sectionhead{margin-top:21px}.chart-wrap{height:205px}.chart-summary{gap:13px}.chart-select{max-width:48vw}}
+@media(min-width:701px) and (max-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:981px){.app{padding-top:27px}.hero{padding:27px 30px}.herofoot{gap:38px}.nav{top:0;bottom:auto;left:auto;right:max(16px,calc((100vw - 1180px)/2));width:auto;background:transparent;border:0;padding:18px}.nav button{flex:none;padding:9px 13px}.app{padding-top:84px}}
+
+/* NEBZ graphite glass redesign */
+:root{--bg:#090909;--bg2:#151515;--panel:rgba(160,160,160,.12);--panel2:rgba(190,190,190,.16);--line:rgba(255,255,255,.13);--text:#f6f4ef;--muted:#a9a7a1;--gold:#e5c46e;--gold2:#a98032;--green:#b7d77a;--red:#e78c83;--r:24px;--shadow:0 22px 65px rgba(0,0,0,.52)}
+body{background:radial-gradient(ellipse at 50% 24%,rgba(150,150,150,.22),transparent 36%),radial-gradient(ellipse at 50% 68%,rgba(179,142,63,.08),transparent 39%),#080808}
+.app{max-width:1080px;padding-top:calc(12px + env(safe-area-inset-top))}
+.top.appbar{position:relative;display:flex;justify-content:space-between;align-items:center;margin:0 auto 15px;max-width:780px;padding:8px 0}
+.brand-center{position:absolute;left:50%;transform:translateX(-50%);gap:8px;white-space:nowrap}
+.brandmark{width:37px;height:37px;border-radius:50%;background:linear-gradient(145deg,#777,#222);border:1px solid rgba(229,196,110,.75);color:#f7e4a6;box-shadow:0 0 25px #d5b35b22;font-size:19px}
+.brandname{font-size:15px;letter-spacing:0;font-weight:800}.tagline{font-size:8px;letter-spacing:.7px;text-align:center}
+.iconbtn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(16px);font-size:17px}
+.market-stage{position:relative;isolation:isolate;border-radius:30px;padding:14px 14px 12px;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.12),transparent 65%),linear-gradient(145deg,rgba(118,118,118,.13),rgba(22,22,22,.58));border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 80px #0009,inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden}
+.market-stage:before{content:"";position:absolute;inset:-1px;background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.08) 47%,transparent 68%);pointer-events:none;z-index:-1}
+.market-stage:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(229,196,110,.1);left:-190px;bottom:-260px;box-shadow:0 0 0 24px rgba(229,196,110,.025),0 0 0 54px rgba(229,196,110,.018);pointer-events:none;z-index:-1}
+.stage-status{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 auto 13px;width:max-content;max-width:100%;padding:6px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.07);backdrop-filter:blur(14px);font-size:9px;color:#d9d6ce}
+.stage-status-label{color:var(--gold);font-weight:700}
+.status{font-size:9px;gap:6px}.dot{width:6px;height:6px}
+.stage-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(260px,1.35fr) minmax(0,.82fr);align-items:center;gap:0;max-width:860px;margin:0 auto}
+.main-market-card{position:relative;z-index:2;min-height:234px;padding:19px 18px 15px;border-radius:28px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(142deg,rgba(232,232,232,.23),rgba(110,110,110,.11) 47%,rgba(35,35,35,.44));backdrop-filter:blur(22px);box-shadow:0 22px 50px #0008,inset 0 1px 0 rgba(255,255,255,.19);overflow:hidden}
+.main-market-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 35%,transparent 70%,rgba(229,196,110,.07));pointer-events:none}
+.glass-reflection{position:absolute;width:170px;height:170px;border-radius:50%;left:-90px;bottom:-100px;background:rgba(229,196,110,.12);filter:blur(35px);pointer-events:none}
+.main-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;position:relative;z-index:1}
+.eyebrow{font-size:9px;color:#e8d39b;letter-spacing:0}
+.live-tag{display:flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;background:rgba(181,215,122,.13);color:#c6e48a;font-size:8px}
+.main-card-title{color:#d8d5ce;font-size:12px;margin-top:18px;position:relative;z-index:1}
+.main-price-row{display:flex;align-items:center;gap:12px;margin:7px 0 20px;position:relative;z-index:1}
+.main-price-symbol{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:linear-gradient(145deg,#f9e9ad,#a77b2b);color:#493617;font-weight:800;font-size:23px;box-shadow:0 5px 20px #c79d432f,inset 0 2px 4px #fff9}
+.main-price-copy{min-width:0}.main-price-copy strong{display:block;font-size:clamp(21px,4vw,29px);font-weight:800;letter-spacing:-.7px;white-space:nowrap}.main-price-copy span{font-size:9px;color:#b8b4a9}
+.main-card-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:end;gap:9px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12)}
+.main-card-bottom>div{min-width:0}.main-card-bottom small{display:block;font-size:8px;color:#aaa69d;margin-bottom:4px}.main-card-bottom strong{display:block;font-size:9px;color:#eee9df;max-width:165px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#leadChange .change{font-size:9px}
+.floating-product{position:relative;min-width:0;margin:0 -10px;padding:15px 13px 13px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:linear-gradient(145deg,rgba(157,157,157,.17),rgba(40,40,40,.55));backdrop-filter:blur(16px);box-shadow:0 18px 35px #0008,inset 0 1px 0 #ffffff17;overflow:hidden}
+.gold-product{transform:translateX(5px) rotate(-5deg);z-index:1}.coin-product{transform:translateX(-5px) rotate(5deg);z-index:1}
+.product-cap{font-size:10px;color:#d9d5ca;position:relative;z-index:1}
+.floating-product>strong{display:block;font-size:12px;white-space:nowrap;margin-top:8px;position:relative;z-index:1}
+.floating-product>small{display:block;font-size:8px;color:#a8a49b;margin-top:3px;position:relative;z-index:1}
+.gold-ingot{width:70px;height:84px;margin:10px auto 8px;border-radius:10px 10px 14px 14px;transform:skewY(-7deg) rotate(7deg);background:linear-gradient(135deg,#fff1ad 0%,#d1a13d 20%,#f8d96f 42%,#9b6c1c 67%,#f4d36b 100%);box-shadow:0 12px 24px #0008,inset 0 0 0 2px rgba(255,248,200,.55),inset 0 -7px 10px #805718;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#68480f;text-shadow:0 1px #ffedaa;font-weight:800}
+.gold-ingot span{font-size:20px}.gold-ingot small{font-size:9px;color:#68480f;margin:1px}
+.coin-visual{width:81px;height:81px;margin:11px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff0ae 0,#e4c15c 24%,#9e7427 54%,#edcb67 72%,#664716 100%);border:3px double #f5dc8c;box-shadow:0 8px 24px #0009,inset 0 0 0 4px rgba(255,247,193,.22),0 0 26px #e4c15c24;display:grid;place-items:center;color:#73531c;position:relative}
+.coin-visual span{font-size:10px;font-weight:800;border:1px solid #9a712d;border-radius:50%;width:61px;height:61px;display:grid;place-items:center}
+.coin-visual b{position:absolute;top:7px;right:9px;font-size:10px}
+.product-shine{position:absolute;inset:-30% auto -30% -60%;width:40%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff0d,transparent);pointer-events:none}
+.quick-actions{display:flex;gap:7px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none;position:relative;z-index:2}.quick-actions::-webkit-scrollbar{display:none}
+.quick-chip{flex:none;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.065);color:#dcd8ce;border-radius:999px;padding:8px 12px;font-size:9px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(10px);min-height:34px}
+.quick-chip span{color:var(--gold);font-size:12px;font-weight:800}
+.stage-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.09);padding-top:8px;margin-top:8px;color:#8f8b82;font-size:8px}
+.stage-foot .linkbtn{font-size:9px}
+.sectionhead{margin:23px 2px 10px}.sectionhead h2{font-size:14px;font-weight:700;color:#f0ede6}.sectionhead p{font-size:9px;color:#918e86;line-height:1.6}
+.grid{gap:9px}
+.asset{border-radius:17px;padding:12px;background:linear-gradient(145deg,rgba(153,153,153,.13),rgba(38,38,38,.44));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0004}
+.asset:before{background:linear-gradient(transparent,var(--gold),transparent);opacity:.28;width:1px}
+.asset-icon{background:rgba(225,193,111,.12);border:1px solid rgba(229,196,110,.2);color:var(--gold);border-radius:50%;width:29px;height:29px}
+.asset-name{font-size:10px;color:#d5d1c7}.asset-price{font-size:15px;font-weight:700}.asset-unit{font-size:8px;color:#97938b}
+.panel{background:linear-gradient(145deg,rgba(145,145,145,.13),rgba(37,37,37,.52));border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(18px);box-shadow:0 12px 30px #0005,inset 0 1px 0 #ffffff12}
+.chart-select,.select,.search{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.16);color:#f4efe4}
+.chart-wrap{background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);border:1px solid rgba(255,255,255,.07)}
+.range-tabs{background:rgba(0,0,0,.3)}.range-tabs button.active{background:rgba(229,196,110,.22);color:#f3d98c}
+.insight{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.09)}
+.insighticon{background:rgba(229,196,110,.12);border:1px solid rgba(229,196,110,.16)}
+.toolcard{background:linear-gradient(145deg,rgba(152,152,152,.15),rgba(35,35,35,.5));border-color:rgba(255,255,255,.13);backdrop-filter:blur(15px);box-shadow:inset 0 1px 0 #fff1;min-height:112px}
+.toolcard .symbol{color:#e5c46e}.toolcard strong{font-size:11px}.toolcard span{font-size:9px}
+.nav{background:rgba(15,15,15,.86);backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.12)}
+.nav button.active{color:var(--gold);background:rgba(229,196,110,.1)}
+.calcbox h3{font-size:13px}.calcbox p{font-size:9px}
+.field input,.field select{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.18);color:#fff}
+.result{background:rgba(229,196,110,.07);border-color:rgba(229,196,110,.25)}
+.statebox{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.025)}
+.foot{color:#77736c}
+@media(max-width:560px){
+ .app{padding-left:10px;padding-right:10px}
+ .market-stage{padding:10px;border-radius:24px}
+ .stage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .main-market-card{grid-column:1/-1;grid-row:1;min-height:214px;padding:17px 15px;border-radius:24px}
+ .gold-product,.coin-product{margin:0;transform:none;padding:11px 9px;border-radius:17px}
+ .gold-ingot{width:52px;height:61px;margin:7px auto 7px}.gold-ingot span{font-size:16px}
+ .coin-visual{width:61px;height:61px;margin:7px auto}.coin-visual span{width:45px;height:45px;font-size:8px}
+ .floating-product>strong{font-size:10px}.floating-product>small{font-size:7px}
+ .stage-status{margin-bottom:10px}
+ .stage-foot{font-size:7px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-layout{grid-template-columns:1fr}
+ .heroaction{font-size:9px}
+ .chart-head{align-items:flex-start}
+ .chart-tools{width:100%;justify-content:space-between}
+ .chart-select{flex:1;min-width:0}
+ .range-tabs button{padding:6px 7px}
+ .chart-wrap{height:190px}
+ .main-price-copy strong{font-size:23px}
+}
+@media(min-width:561px) and (max-width:900px){
+ .stage-grid{grid-template-columns:minmax(0,.8fr) minmax(250px,1.35fr) minmax(0,.8fr)}
+ .floating-product{padding:12px 9px}
+ .gold-ingot{width:60px;height:72px}
+ .coin-visual{width:70px;height:70px}
+}
+@media(min-width:901px){
+ .market-stage{padding:18px 23px 13px}
+ .main-market-card{min-height:252px;padding:22px}
+ .top.appbar{margin-bottom:20px}
+}
+
+</style>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5 9 11l3.2 3.2L20 6.5"/><path d="M14.7 6.5H20v5.3"/><path d="M4 20h16" opacity=".5"/></svg></div>
-        <div><div class="brand-name">نبض بازار</div><span class="brand-sub">NEBZ • FINANCE</span></div>
-      </div>
-      <div class="top-actions">
-        <div id="connectionStatus" class="status-pill"><span class="status-dot"></span><span id="connectionText">در حال اتصال</span></div>
-        <button class="icon-btn" id="refreshBtn" aria-label="به‌روزرسانی" title="به‌روزرسانی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
-      </div>
-    </header>
+<div class="app">
+<header class="top appbar">
+ <button class="iconbtn" data-goto="markets" aria-label="باز کردن بازارها" title="بازارها">☰</button>
+ <div class="brand brand-center"><div class="brandmark">ن</div><div><div class="brandname">نبض بازار</div><div class="tagline">NEBZ · نبض اقتصاد</div></div></div>
+ <button class="iconbtn" id="refreshBtn" aria-label="به‌روزرسانی داده‌ها" title="به‌روزرسانی">↻</button>
+</header>
+<main>
+<section class="page active" id="page-home">
+ <section class="market-stage">
+  <div class="stage-status">
+   <span class="stage-status-label">نمای زنده بازار</span>
+   <span class="status"><i class="dot" id="statusDot"></i><span id="statusText">در حال اتصال</span></span>
+  </div>
+  <div class="stage-grid">
+   <article class="floating-product gold-product">
+    <div class="product-cap">طلای ۱۸ عیار</div>
+    <div class="gold-ingot" aria-hidden="true"><span>Au</span><small>18K</small></div>
+    <strong id="sideGoldPrice">—</strong>
+    <small>قیمت هر گرم · تومان</small>
+    <span class="product-shine"></span>
+   </article>
+   <article class="main-market-card">
+    <div class="main-card-top">
+     <span class="eyebrow">شاخص منتخب بازار</span>
+     <span class="live-tag"><i class="dot" id="mainStatusDot"></i> نرخ مرجع</span>
+    </div>
+    <div class="main-card-title">قیمت دلار آزاد</div>
+    <div class="main-price-row">
+     <div class="main-price-symbol">$</div>
+     <div class="main-price-copy">
+      <strong id="marketLeadPrice">در حال دریافت…</strong>
+      <span>تومان</span>
+     </div>
+    </div>
+    <div class="main-card-bottom">
+     <div><small>تغییر ثبت‌شده</small><strong id="leadChange">—</strong></div>
+     <div><small>آخرین انتشار داده</small><strong id="updatedAt">در انتظار داده</strong></div>
+    </div>
+    <div class="glass-reflection"></div>
+   </article>
+   <article class="floating-product coin-product">
+    <div class="product-cap">سکه امامی</div>
+    <div class="coin-visual" aria-hidden="true"><span>آزادی</span><b>✦</b></div>
+    <strong id="sideCoinPrice">—</strong>
+    <small>قیمت هر قطعه · تومان</small>
+    <span class="product-shine"></span>
+   </article>
+  </div>
+  <div class="quick-actions" aria-label="دسترسی سریع به بازارها">
+   <button class="quick-chip" data-quick-chart="GOLD_18K_IRR"><span>Au</span> طلای ۱۸</button>
+   <button class="quick-chip" data-quick-chart="COIN_EMAMI_IRR"><span>◉</span> سکه امامی</button>
+   <button class="quick-chip" data-quick-chart="COIN_HALF_IRR"><span>◌</span> نیم‌سکه</button>
+   <button class="quick-chip" data-quick-chart="COIN_QUARTER_IRR"><span>◍</span> ربع‌سکه</button>
+   <button class="quick-chip" data-goto="markets"><span>＄</span> ارزها</button>
+  </div>
+  <div class="stage-foot">
+   <span>قیمت‌ها مطابق آخرین داده منتشرشده در منبع</span>
+   <button class="linkbtn" data-goto="markets">مشاهده همه دارایی‌ها ←</button>
+  </div>
+ </section>
 
-    <section class="page active" id="page-market">
-      <div class="page-heading"><div><div class="eyebrow">نمای کلی بازار</div><h1>نبض امروز</h1><div class="subcopy" id="lastUpdated">آخرین دریافت: —</div></div><div class="status-pill"><span class="status-dot"></span><span>بازار آزاد</span></div></div>
-      <article class="hero-card">
-        <div class="hero-top"><span class="hero-label">دلار آمریکا · بازار آزاد</span><span class="source-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M17 7.5c0-1.6-2.2-2.5-5-2.5S7 6 7 7.5s1.5 2.4 5 3 5 1.4 5 3-2.2 3-5 3-5-.9-5-2.5"/></svg> TABLOO DATA</span></div>
-        <div class="hero-price" id="heroDollar">—</div><div class="hero-unit">تومان · هر دلار</div>
-        <div class="hero-foot"><span class="hint">آخرین نرخ ثبت‌شده در منبع</span><span class="live-change neutral" id="heroDollarChange">—</span></div>
-      </article>
-      <div class="metric-grid">
-        <article class="metric-card"><div class="metric-head"><span>طلای ۱۸ عیار</span><span class="metric-icon">✧</span></div><div class="metric-value" id="metricGold">—</div><div class="metric-unit">تومان / گرم</div></article>
-        <article class="metric-card"><div class="metric-head"><span>سکه امامی</span><span class="metric-icon">◉</span></div><div class="metric-value" id="metricCoin">—</div><div class="metric-unit">تومان / قطعه</div></article>
-      </div>
-      <div class="section-head"><h2>شاخص‌های منتخب</h2><button class="text-link" data-goto="currencies">همه ارزها ←</button></div>
-      <div class="asset-list" id="marketAssets">
-        <div class="empty-state"><div class="empty-icon">◌</div>در انتظار دریافت نرخ‌های زنده از سرور…</div>
-      </div>
-      <div class="quick-grid">
-        <button class="quick-card" data-goto="calculators" data-calc="inflation"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h14v18H5zM8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg></span><span><span class="quick-title">ماشین‌حساب تورم</span><span class="quick-desc">محاسبه ارزش پول</span></span></button>
-        <button class="quick-card" data-goto="calculators" data-calc="coin"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><path d="M12 6.5v11M9.5 9h5"/></svg></span><span><span class="quick-title">حباب طلا و سکه</span><span class="quick-desc">ارزش ذاتی و حباب</span></span></button>
-      </div>
-      <div class="footnote">قیمت‌ها از فید بازار TGJU دریافت می‌شوند؛ زمان به‌روزرسانی به وضعیت بازار و دسترس‌پذیری منبع وابسته است.</div>
-    </section>
+ <div class="sectionhead">
+  <div><h2>قیمت‌های منتخب</h2><p>دارایی‌های پرتقاضا در یک نگاه</p></div>
+  <button class="linkbtn" data-goto="markets">تابلوی کامل ←</button>
+ </div>
+ <div class="grid" id="featuredGrid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
 
-    <section class="page" id="page-calculators">
-      <div class="page-heading"><div><div class="eyebrow">ابزارهای مالی</div><h1>محاسبه‌گر هوشمند</h1><div class="subcopy">محاسبات شفاف با نرخ‌های بازار</div></div></div>
-      <div class="segmented" role="tablist" aria-label="نوع محاسبه"><button class="seg-btn active" data-calculator="inflation">تورم</button><button class="seg-btn" data-calculator="gold">حباب طلا</button><button class="seg-btn" data-calculator="coin">حباب سکه</button></div>
+ <div class="sectionhead">
+  <div><h2>روند واقعی قیمت</h2><p>تاریخچه روزانه منتشرشده در منبع داده</p></div>
+ </div>
+ <section class="panel chart-panel">
+  <div class="chart-head"><strong id="chartTitle">دلار آمریکا · بازار آزاد</strong><div class="chart-tools">
+   <select class="chart-select" id="chartSymbol" aria-label="انتخاب دارایی نمودار">
+    <option value="USD_IRR_FREE">دلار آزاد</option><option value="EUR_IRR_FREE">یورو آزاد</option><option value="GOLD_18K_IRR">طلای ۱۸ عیار</option><option value="COIN_EMAMI_IRR">سکه امامی</option><option value="COIN_BAHAR_IRR">سکه بهار آزادی</option><option value="USDT_IRR">تتر</option><option value="BTC_USD">بیت‌کوین</option>
+   </select>
+   <div class="range-tabs" id="rangeTabs"><button data-range="7d">۱ه</button><button data-range="30d" class="active">۱م</button><button data-range="90d">۳م</button><button data-range="365d">۱س</button><button data-range="all">همه</button></div>
+  </div></div>
+  <div class="chart-summary" id="chartSummary"><div><small>آخرین قیمت پایانی</small><strong>در حال بارگذاری</strong></div></div>
+  <div class="chart-wrap" id="chartWrap"><div class="skeleton" style="height:100%"></div><div class="chart-tip" id="chartTip"></div></div>
+  <div class="chart-meta" id="chartMeta">داده تاریخی از فایل‌های OHLC روزانه Tabloo دریافت می‌شود.</div>
+ </section>
 
-      <div id="calc-inflation" class="calc-pane">
-        <article class="card">
-          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16M6 16l4-5 3 2 5-7"/><path d="M15 6h3v3"/></svg></span><div><strong>ماشین‌حساب تورم</strong><span>ارزش معادل پول با تورم مرکب سالانه</span></div></div>
-          <div class="field full"><label for="inflationAmount">مبلغ اولیه (تومان)</label><input id="inflationAmount" inputmode="decimal" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰" value="100000000" /></div>
-          <div class="field-grid">
-            <div class="field"><label for="inflationRate">نرخ تورم سالانه (%)</label><input id="inflationRate" inputmode="decimal" value="40" /></div>
-            <div class="field"><label for="inflationMonths">مدت (ماه)</label><input id="inflationMonths" inputmode="decimal" value="12" /></div>
-          </div>
-          <button class="primary-btn" id="calculateInflation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5zM8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/></svg>محاسبه ارزش تعدیل‌شده</button>
-          <div class="result-panel" id="inflationResult" aria-live="polite"><div class="result-label">ارزش معادل در پایان دوره</div><div class="result-value" id="inflationFuture">—</div><div class="result-meta"><span>افزایش موردنیاز برای حفظ قدرت خرید</span><strong id="inflationGain">—</strong></div><div class="result-meta"><span>قدرت خرید مبلغ اولیه در پایان دوره</span><strong id="inflationReal">—</strong></div></div>
-          <p class="formula-note">فرمول: مبلغ × (۱ + نرخ تورم سالانه) به توان (تعداد ماه ÷ ۱۲). نرخ تورم را خودت وارد می‌کنی؛ این بخش به‌معنای دریافت شاخص رسمی CPI نیست.</p>
-        </article>
-      </div>
+ <div class="market-layout">
+  <div><div class="sectionhead"><div><h2>حباب واقعی سکه</h2><p>مقدار منتشرشده در منبع داده</p></div></div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="bubbleGrid"><div class="skeleton"></div><div class="skeleton"></div></div></div>
+  <div><div class="sectionhead"><div><h2>وضعیت بازار</h2><p>بر پایه تغییرات ثبت‌شده</p></div></div><div class="panel insights" id="insights"><div class="skeleton"></div><div class="skeleton"></div></div></div>
+ </div>
 
-      <div id="calc-gold" class="calc-pane" hidden>
-        <article class="card">
-          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 8 5-8 13L4 8l8-5Z"/><path d="m4 8 8 3 8-3M12 11v10"/></svg></span><div><strong>حباب طلای ۱۸ عیار</strong><span>مقایسه قیمت بازار با ارزش نظری اونس جهانی</span></div></div>
-          <div class="bubble-summary">
-            <div class="mini-result"><span>قیمت بازار هر گرم</span><strong id="goldMarketPrice">—</strong></div>
-            <div class="mini-result"><span>ارزش نظری هر گرم</span><strong id="goldFairPrice">—</strong></div>
-          </div>
-          <div class="result-panel"><div class="result-label">اختلاف قیمت بازار با ارزش نظری</div><div class="result-value" id="goldBubbleValue">—</div><div class="result-meta"><span>درصد اختلاف</span><strong id="goldBubblePct">—</strong></div><div class="result-meta"><span>مبنای اونس جهانی</span><strong id="goldOunceText">—</strong></div></div>
-          <div class="data-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>ارزش نظری با فرمول اونس × دلار ÷ ۳۱٫۱۰۳۵ × عیار ۷۵٪ محاسبه می‌شود؛ اجرت، مالیات، سود فروشنده و اختلاف بازار داخلی در آن لحاظ نشده است.</span></div>
-        </article>
-      </div>
-
-      <div id="calc-coin" class="calc-pane" hidden>
-        <article class="card">
-          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M9 10h6m-6 4h6"/></svg></span><div><strong>ماشین‌حساب حباب سکه</strong><span>ارزش ذاتی بر پایه وزن و عیار استاندارد</span></div></div>
-          <div class="field full"><label for="coinType">نوع سکه</label><select id="coinType"><option value="sekee">تمام سکه امامی</option><option value="sekeb">تمام سکه بهار آزادی</option><option value="nim">نیم سکه</option><option value="rob">ربع سکه</option><option value="gerami">سکه گرمی</option></select></div>
-          <div class="bubble-summary">
-            <div class="mini-result"><span>قیمت بازار</span><strong id="coinMarketPrice">—</strong></div>
-            <div class="mini-result"><span>ارزش ذاتی</span><strong id="coinIntrinsicPrice">—</strong></div>
-          </div>
-          <div class="result-panel"><div class="result-label">حباب سکه</div><div class="result-value" id="coinBubbleValue">—</div><div class="result-meta"><span>درصد حباب نسبت به ارزش ذاتی</span><strong id="coinBubblePct">—</strong></div><div class="result-meta"><span>وزن استاندارد انتخاب‌شده</span><strong id="coinWeight">—</strong></div></div>
-          <div class="data-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>ارزش ذاتی = وزن سکه × عیار ۹۰۰ ÷ عیار ۷۵۰ × قیمت هر گرم طلای ۱۸ عیار. نتیجه یک برآورد نظری است و هزینه ضرب، عرضه‌وتقاضا و اختلاف خریدوفروش را جداگانه لحاظ نمی‌کند.</span></div>
-        </article>
-      </div>
-      <div class="footnote">اعداد محاسباتی برای برآورد و تحلیل‌اند و توصیه خرید یا فروش محسوب نمی‌شوند.</div>
-    </section>
-
-    <section class="page" id="page-currencies">
-      <div class="page-heading"><div><div class="eyebrow">نرخ‌های بازار آزاد</div><h1>تابلوی ارزها</h1><div class="subcopy" id="currencyCount">دریافت همه نمادهای ارزی موجود در فید</div></div></div>
-      <div class="toolbar">
-        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="currencySearch" placeholder="جست‌وجوی ارز یا نماد…" autocomplete="off" /></div>
-        <div class="unit-toggle"><button class="active" data-unit="toman">تومان</button><button data-unit="rial">ریال</button></div>
-      </div>
-      <div class="currency-list" id="currencyList"><div class="empty-state"><div class="empty-icon">◌</div>برای دریافت نرخ‌ها، اتصال رایگان بازار را فعال کن.</div></div>
-      <div class="refresh-note" id="currencyRefreshNote">دادهٔ منبع تقریباً هر ۳۰ دقیقه منتشر می‌شود؛ دریافت مجدد هر ۵ دقیقه</div>
-      <div class="footnote">همه نرخ‌ها مطابق واحدی است که TGJU برای نماد مربوطه منتشر می‌کند. نرخ ین ژاپن در فید ممکن است برای ۱۰۰ ین درج شود.</div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="ناوبری اصلی">
-    <button class="nav-btn active" data-page="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>بازار</span></button>
-    <button class="nav-btn" data-page="calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/></svg><span>محاسبه‌گر</span></button>
-    <button class="nav-btn" data-page="currencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg><span>ارزها</span></button>
-  </nav>
-  <div class="toast" id="toast" role="status"></div>
-
-  <script>
-    (() => {
-      'use strict';
-      const $ = (id) => document.getElementById(id);
-      // Tabloo public static JSON API — no server, no API key, browser CORS enabled.
-      const TABLOO_POPULAR = 'https://raw.githubusercontent.com/hidevs/tabloo/main/data/popular.json';
-      const TABLOO_LATEST = 'https://raw.githubusercontent.com/hidevs/tabloo/main/data/latest-toman.json';
-      const state = { current: {}, currencyItems: [], receivedAt: null, stale: false, error: null, unit: 'toman', activeCalc: 'inflation', page: 'market', requestInFlight: false };
-      const currencyNames = {
-        price_dollar_rl: ['دلار آمریکا','USD'], price_eur: ['یورو','EUR'], price_gbp: ['پوند انگلیس','GBP'],
-        price_aed: ['درهم امارات','AED'], price_try: ['لیر ترکیه','TRY'], price_cad: ['دلار کانادا','CAD'],
-        price_aud: ['دلار استرالیا','AUD'], price_chf: ['فرانک سوئیس','CHF'], price_cny: ['یوان چین','CNY'],
-        price_jpy: ['ین ژاپن · هر ۱۰۰ ین','JPY × 100'], price_krw: ['وون کره جنوبی','KRW'], price_rub: ['روبل روسیه','RUB'],
-        price_sar: ['ریال سعودی','SAR'], price_iqd: ['دینار عراق','IQD'], price_omr: ['ریال عمان','OMR'],
-        price_kwd: ['دینار کویت','KWD'], price_qar: ['ریال قطر','QAR'], price_bhd: ['دینار بحرین','BHD'],
-        price_afn: ['افغانی','AFN'], price_inr: ['روپیه هند','INR'], price_pkr: ['روپیه پاکستان','PKR'],
-        price_azn: ['منات آذربایجان','AZN'], price_gel: ['لاری گرجستان','GEL'], price_myr: ['رینگیت مالزی','MYR'],
-        price_sgd: ['دلار سنگاپور','SGD'], price_nok: ['کرون نروژ','NOK'], price_sek: ['کرون سوئد','SEK'],
-        price_dkk: ['کرون دانمارک','DKK'], price_nzd: ['دلار نیوزیلند','NZD'], price_thb: ['بات تایلند','THB'],
-        price_azn: ['منات آذربایجان','AZN'], price_hkd: ['دلار هنگ‌کنگ','HKD'], price_krw: ['وون کره جنوبی','KRW']
-      };
-      const coinInfo = {
-        sekee: { name:'تمام سکه امامی', weight:8.133 }, sekeb:{ name:'تمام سکه بهار آزادی', weight:8.133 },
-        nim:{ name:'نیم سکه', weight:4.0665 }, rob:{ name:'ربع سکه', weight:2.03325 }, gerami:{ name:'سکه گرمی', weight:1.01 }
-      };
-      const assetMap = {
-        usd: { keys:['USD_IRR_FREE'], name:'دلار آمریکا', code:'USD', divisor:1 },
-        eur: { keys:['EUR_IRR_FREE'], name:'یورو', code:'EUR', divisor:1 },
-        aed: { keys:['AED_IRR_FREE','AED_IRR'], name:'درهم امارات', code:'AED', divisor:1 },
-        gbp: { keys:['GBP_IRR_FREE'], name:'پوند انگلیس', code:'GBP', divisor:1 },
-        gold: { keys:['GOLD_18K_IRR'], name:'طلای ۱۸ عیار', code:'۱۸K', divisor:1 },
-        coin: { keys:['COIN_EMAMI_IRR'], name:'سکه امامی', code:'EMAMI', divisor:1 },
-        ounce: { keys:['ONS','XAU_USD','GOLD_OUNCE_USD'], name:'اونس جهانی طلا', code:'XAU', divisor:1 }
-      };
-      const fmt = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
-      const fmtLatin = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('en-US', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
-      const parseNum = (value) => {
-        const normalized = String(value ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,،\s]/g,'').replace(/٫/g,'.');
-        const n = Number(normalized); return Number.isFinite(n) ? n : NaN;
-      };
-      function item(keys) {
-        for (const key of keys) {
-          const found = state.current?.[key];
-          if (found) return found;
-        }
-        return null;
-      }
-      function rawPrice(keys) {
-        const x = item(keys); if (!x) return NaN;
-        return parseNum(typeof x === 'number' ? x : x.price);
-      }
-      function marketValue(keys, divisor=1) {
-        const n = rawPrice(keys); return Number.isFinite(n) ? n / divisor : NaN;
-      }
-      function changePercent(keys) {
-        const x = item(keys); return x ? parseNum(x.change_pct) : NaN;
-      }
-      function signedChange(keys) {
-        const x = item(keys); return x ? parseNum(x.change) : NaN;
-      }
-      function displayRate(keys, divisor=10, unit=state.unit) {
-        const v = marketValue(keys, divisor);
-        if (!Number.isFinite(v)) return '—';
-        return fmt(unit === 'rial' ? v*10 : v);
-      }
-      function signedClass(keys) {
-        const x = item(keys); const direction = String(x?.dt ?? x?.change?.status ?? '').toLowerCase();
-        if (/low|down|کاهش/.test(direction)) return 'down';
-        if (/high|up|افزایش/.test(direction)) return 'up';
-        const d = signedChange(keys); return d > 0 ? 'up' : d < 0 ? 'down' : 'neutral';
-      }
-      function signedLabel(keys) {
-        const p = changePercent(keys); if (!Number.isFinite(p)) return '—';
-        const cls = signedClass(keys); const sign = cls === 'down' ? '−' : cls === 'up' ? '+' : '';
-        return `${sign}${fmtLatin(Math.abs(p),2)}%`;
-      }
-      function money(n, unit='تومان') { return Number.isFinite(n) ? `${fmt(n)} ${unit}` : '—'; }
-      function setStatus(kind, text) {
-        const el = $('connectionStatus'); el.className = `status-pill ${kind || ''}`;
-        $('connectionText').textContent = text;
-      }
-      function toast(message) {
-        const el = $('toast'); el.textContent = message; el.classList.add('show');
-        clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
-      }
-      function updateMarket() {
-        const dollar = marketValue(assetMap.usd.keys,1);
-        const gold = marketValue(assetMap.gold.keys,1);
-        const coin = marketValue(assetMap.coin.keys,1);
-        $('heroDollar').textContent = fmt(dollar);
-        $('heroDollarChange').textContent = signedLabel(assetMap.usd.keys);
-        $('heroDollarChange').className = `live-change ${signedClass(assetMap.usd.keys)}`;
-        $('metricGold').textContent = fmt(gold);
-        $('metricCoin').textContent = fmt(coin);
-        $('lastUpdated').textContent = state.receivedAt ? `آخرین دریافت: ${new Date(state.receivedAt).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}` : 'آخرین دریافت: —';
-        const keys = [assetMap.usd,assetMap.eur,assetMap.aed,assetMap.gold,assetMap.coin,assetMap.ounce];
-        $('marketAssets').innerHTML = keys.map((a,i) => {
-          const v = marketValue(a.keys,a.divisor);
-          const val = a.divisor === 1 ? fmt(v,2) : fmt(v);
-          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${['＄','€','د','✧','◉','◎'][i]}</span><div><div class="asset-name">${a.name}</div><div class="asset-code">${a.code}</div></div></div><div class="asset-right"><div class="asset-price">${val}</div><div class="asset-change ${signedClass(a.keys)}">${signedLabel(a.keys)}</div></div></div>`;
-        }).join('');
-        recalcBubbles();
-      }
-      function buildCurrencies() {
-        const items = [...(state.currencyItems || [])].sort((a,b) => String(a.name_fa || a.symbol).localeCompare(String(b.name_fa || b.symbol),'fa'));
-        const search = ($('currencySearch').value || '').trim().toLowerCase();
-        const filtered = items.filter(x => `${x.name_fa || ''} ${x.name_en || ''} ${x.symbol}`.toLowerCase().includes(search));
-        $('currencyCount').textContent = `${fmt(filtered.length)} نماد از ${fmt(items.length)} نرخ ارزی موجود در فید`;
-        if (!filtered.length) {
-          $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div>${items.length ? 'موردی مطابق جست‌وجو پیدا نشد.' : 'فهرست ارزها در داده دریافتی موجود نیست.'}</div>`; return;
-        }
-        $('currencyList').innerHTML = filtered.map(x => {
-          const value = parseNum(x.price);
-          const display = state.unit === 'rial' ? fmt(value*10) : fmt(value);
-          const suffix = state.unit === 'rial' ? 'ریال' : 'تومان';
-          const delta = parseNum(x.change_pct);
-          const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'neutral';
-          const sign = delta > 0 ? '+' : '';
-          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${String(x.symbol).slice(0,2)}</span><div><div class="asset-name">${x.name_fa || x.symbol}</div><div class="asset-code">${x.symbol}</div></div></div><div class="asset-right"><div class="asset-price">${Number.isFinite(value)?display:'—'}</div><div class="asset-change ${cls}">${Number.isFinite(delta)?sign+fmtLatin(delta,2)+'%':'—'} · ${suffix}</div></div></div>`;
-        }).join('');
-      }
-      function recalcBubbles() {
-        const usd = marketValue(assetMap.usd.keys,1);
-        const gold18 = marketValue(assetMap.gold.keys,1);
-        const ounce = marketValue(assetMap.ounce.keys,1);
-        const coinKey = $('coinType')?.value || 'sekee';
-        const coinMarket = marketValue([coinKey],1);
-        const fairGold = Number.isFinite(usd) && Number.isFinite(ounce) ? ounce * usd / 31.1034768 * .75 : NaN;
-        const goldGap = gold18 - fairGold;
-        $('goldMarketPrice').textContent = money(gold18);
-        $('goldFairPrice').textContent = money(fairGold);
-        $('goldBubbleValue').textContent = Number.isFinite(goldGap) ? `${goldGap>0?'+':''}${fmt(goldGap)} تومان` : 'داده کافی نیست';
-        $('goldBubbleValue').className = `result-value ${goldGap>0?'up':goldGap<0?'down':'neutral'}`;
-        $('goldBubblePct').textContent = Number.isFinite(fairGold) && fairGold !== 0 ? `${goldGap>0?'+':''}${fmt(goldGap/fairGold*100,2)}٪` : '—';
-        $('goldOunceText').textContent = Number.isFinite(ounce) ? `${fmt(ounce,2)} دلار` : '—';
-        const info = coinInfo[coinKey];
-        const intrinsic = Number.isFinite(gold18) ? info.weight * .9 / .75 * gold18 : NaN;
-        const gap = coinMarket - intrinsic;
-        $('coinMarketPrice').textContent = money(coinMarket);
-        $('coinIntrinsicPrice').textContent = money(intrinsic);
-        $('coinBubbleValue').textContent = Number.isFinite(gap) ? `${gap>0?'+':''}${fmt(gap)} تومان` : 'داده کافی نیست';
-        $('coinBubbleValue').className = `result-value ${gap>0?'up':gap<0?'down':'neutral'}`;
-        $('coinBubblePct').textContent = Number.isFinite(intrinsic) && intrinsic !== 0 ? `${gap>0?'+':''}${fmt(gap/intrinsic*100,2)}٪` : '—';
-        $('coinWeight').textContent = `${fmt(info.weight,4)} گرم · عیار ۹۰۰`;
-      }
-      async function fetchTablooJSON(url, force=false) {
-        const mirror = url.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/', 'https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
-        let lastError = null;
-        for (const candidate of [url, mirror]) {
-          try {
-            const response = await fetch(candidate + (force ? (candidate.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), { cache: force ? 'no-store' : 'default', mode: 'cors' });
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            return await response.json();
-          } catch (err) { lastError = err; }
-        }
-        throw lastError || new Error('Tabloo unavailable');
-      }
-      async function fetchRates(force=false) {
-        if (state.requestInFlight) return;
-        state.requestInFlight = true;
-        if (!Object.keys(state.current).length) setStatus('', 'در حال اتصال به Tabloo');
-        try {
-          const [popularPayload, latestPayload] = await Promise.all([
-            fetchTablooJSON(TABLOO_POPULAR, force),
-            fetchTablooJSON(TABLOO_LATEST, force)
-          ]);
-          const all = [];
-          const categories = latestPayload?.data?.categories || {};
-          Object.values(categories).forEach(list => { if (Array.isArray(list)) all.push(...list); });
-          const popular = Array.isArray(popularPayload?.data) ? popularPayload.data : [];
-          const bySymbol = new Map([...all, ...popular].map(x => [x.symbol, x]));
-          const required = ['USD_IRR_FREE','EUR_IRR_FREE','GBP_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR'];
-          required.forEach(symbol => { const p = popular.find(x => x.symbol === symbol); if (p) bySymbol.set(symbol,p); });
-          state.current = Object.fromEntries([...bySymbol.entries()]);
-          // Compatibility aliases used by the existing coin calculator.
-          const aliases = { sekee:'COIN_EMAMI_IRR', sekeb:'COIN_BAHAR_IRR', nim:'COIN_HALF_IRR', rob:'COIN_QUARTER_IRR', gerami:'COIN_GRAMI_IRR', geram18:'GOLD_18K_IRR', gold18:'GOLD_18K_IRR' };
-          Object.entries(aliases).forEach(([alias,symbol]) => { if (bySymbol.has(symbol)) state.current[alias] = bySymbol.get(symbol); });
-          const ounce = [...bySymbol.values()].find(x => x && (x.symbol === 'ONS' || /اونس جهانی|gold ounce/i.test(String(x.name_fa || '')+' '+String(x.name_en || ''))));
-          if (ounce) state.current.ons = ounce;
-          state.currencyItems = (categories.currency || []).filter(x => x && x.price != null && x.currency === 'IRT');
-          // Include popular FX symbols if the latest full file omits them.
-          popular.filter(x => x.category === 'currency' && x.price != null).forEach(x => {
-            if (!state.currencyItems.some(y => y.symbol === x.symbol)) state.currencyItems.push(x);
-          });
-          const meta = latestPayload?.data?.generated_at || popularPayload?.meta?.published_at || new Date().toISOString();
-          state.receivedAt = meta;
-          const keySymbols = ['USD_IRR_FREE','EUR_IRR_FREE','GBP_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR'];
-          const keyItems = keySymbols.map(k => bySymbol.get(k)).filter(Boolean);
-          state.stale = keyItems.some(x => x.stale === true) || state.currencyItems.some(x => x.stale === true);
-          state.error = null;
-          const age = Math.max(0, Date.now() - new Date(meta).getTime());
-          const ageText = Number.isFinite(age) ? `${Math.floor(age/60000)} دقیقه پیش` : 'زمان نامشخص';
-          setStatus(state.stale ? 'stale' : 'live', state.stale ? 'برخی نرخ‌ها قدیمی‌اند' : 'متصل به Tabloo');
-          $('currencyRefreshNote').textContent = `منبع: Tabloo · انتشار اسنپ‌شات تقریباً هر ۳۰ دقیقه · ${ageText}`;
-          updateMarket(); buildCurrencies();
-        } catch (error) {
-          state.error = error;
-          setStatus('stale', Object.keys(state.current).length ? 'اتصال ناپایدار' : 'بدون اتصال');
-          if (!Object.keys(state.current).length) {
-            $('marketAssets').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>اتصال به منبع عمومی Tabloo برقرار نشد.<br><span style="font-size:9px">اتصال اینترنت را بررسی و دوباره تلاش کن.</span></div>`;
-            $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>نرخ‌ها فعلاً در دسترس نیستند.</div>`;
-          } else toast('اتصال به Tabloo برقرار نشد؛ آخرین داده نمایش داده می‌شود.');
-        } finally { state.requestInFlight = false; }
-      }
-      function showPage(name) {
-        state.page = name;
-        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active',p.id === `page-${name}`));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active',b.dataset.page === name));
-        if (name === 'currencies') buildCurrencies();
-        if (name === 'calculators') recalcBubbles();
-        window.scrollTo({top:0,behavior:'smooth'});
-      }
-      function showCalculator(name) {
-        state.activeCalc = name;
-        document.querySelectorAll('[data-calculator]').forEach(b => b.classList.toggle('active',b.dataset.calculator === name));
-        document.querySelectorAll('.calc-pane').forEach(p => p.hidden = p.id !== `calc-${name}`);
-        if (name !== 'inflation') recalcBubbles();
-      }
-      function calculateInflation() {
-        const amount = parseNum($('inflationAmount').value);
-        const rate = parseNum($('inflationRate').value);
-        const months = parseNum($('inflationMonths').value);
-        if (!(amount >= 0) || !(rate > -100) || !(months >= 0)) { toast('مقادیر ورودی را بررسی کن.'); return; }
-        const factor = Math.pow(1 + rate/100, months/12);
-        const future = amount * factor;
-        const real = amount / factor;
-        $('inflationFuture').textContent = money(future);
-        $('inflationGain').textContent = `${fmt(factor*100-100,2)}٪ · ${money(future-amount)}`;
-        $('inflationReal').textContent = money(real);
-      }
-      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click',() => showPage(b.dataset.page)));
-      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click',() => {
-        showPage(b.dataset.goto); if (b.dataset.calc) showCalculator(b.dataset.calc);
-      }));
-      document.querySelectorAll('[data-calculator]').forEach(b => b.addEventListener('click',() => showCalculator(b.dataset.calculator)));
-      document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click',() => {
-        state.unit = b.dataset.unit; document.querySelectorAll('[data-unit]').forEach(x => x.classList.toggle('active',x===b)); buildCurrencies();
-      }));
-      $('refreshBtn').addEventListener('click',() => fetchRates(true));
-      $('currencySearch').addEventListener('input',buildCurrencies);
-      $('coinType').addEventListener('change',recalcBubbles);
-      $('calculateInflation').addEventListener('click',calculateInflation);
-      ['inflationAmount','inflationRate','inflationMonths'].forEach(id => $(id).addEventListener('keydown',e => { if(e.key==='Enter') calculateInflation(); }));
-      calculateInflation();
-      // Telegram Mini App integration: expand to the available mobile viewport and use native close/gesture settings.
-      try {
-        const tg = window.Telegram?.WebApp;
-        if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#090f1d'); tg.setBackgroundColor?.('#090f1d'); tg.enableClosingConfirmation?.(); }
-      } catch (_) { /* Browser preview: Telegram bridge is optional. */ }
-      fetchRates();
-      setInterval(() => fetchRates(), 300000);
-    })();
-  </script>
-</body>
-</html>
+ <div class="sectionhead"><div><h2>ابزارهای مالی</h2><p>محاسبات کاربردی بدون خروج از مینی‌اپ</p></div></div>
+ <div class="tools">
+  <button class="toolcard" data-goto="calculators"><div class="symbol">٪</div><strong>ماشین‌حساب تورم</strong><span>اثر تورم مرکب بر ارزش پول در طول زمان</span></button>
+  <button class="toolcard" data-goto="calculators"><div class="symbol">◈</div><strong>حباب سکه</strong><span>نمایش داده حباب سکه در منبع</span></button>
+  <button class="toolcard" data-goto="markets"><div class="symbol">◎</div><strong>تابلوی ارزها</strong><span>جست‌وجو و مقایسه دارایی‌های موجود</span></button>
+ </div>
+</section>
+<section class="page" id="page-markets">
+ <div class="sectionhead"><div><h2>همه بازارها</h2><p>جست‌وجو و فیلتر دارایی‌های منتشرشده در منبع</p></div></div>
+ <div class="toolbar"><input class="search" id="marketSearch" placeholder="جست‌وجوی دلار، طلا، سکه، بیت‌کوین..." aria-label="جست‌وجوی بازار"><select class="select" id="categoryFilter" aria-label="فیلتر گروه"><option value="all">همه دارایی‌ها</option><option value="currency">ارزها</option><option value="gold">طلا و فلزات گران‌بها</option><option value="coin">سکه و حباب</option><option value="crypto">رمزارزها</option><option value="commodity">کالاها</option></select></div>
+ <div class="list" id="marketList"><div class="skeleton"></div><div class="skeleton"></div></div>
+ <p class="chart-meta" id="marketFoot">واحد هر دارایی مطابق فیلد currency منبع نمایش داده می‌شود. داده‌های قدیمی با برچسب مشخص می‌شوند.</p>
+</section>
+<section class="page" id="page-calculators">
+ <div class="sectionhead"><div><h2>محاسبه‌گرهای مالی</h2><p>نتیجه بر اساس ورودی‌های شما؛ نه پیش‌بینی قطعی آینده</p></div></div>
+ <div class="calcgrid">
+  <div class="panel calcbox"><h3>ماشین‌حساب تورم</h3><p>ارزش آینده مبلغ را با فرض نرخ تورم سالانه و اثر مرکب محاسبه کن.</p>
+   <div class="field"><label for="amount">مبلغ فعلی (تومان)</label><input id="amount" type="number" inputmode="decimal" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰" min="0"></div>
+   <div class="field"><label for="inflationRate">نرخ تورم سالانه (درصد)</label><input id="inflationRate" type="number" inputmode="decimal" placeholder="مثلاً ۴۰" min="0" step=".1"></div>
+   <div class="field"><label for="months">مدت (ماه)</label><input id="months" type="number" inputmode="numeric" placeholder="مثلاً ۱۲" min="0"></div>
+   <button class="primary" id="calcInflation">محاسبه ارزش آینده</button><div class="result"><small>ارزش آینده بر اساس فرض واردشده</small><strong id="inflationResult">—</strong><small id="inflationDetail">مقادیر را وارد کن تا نتیجه نمایش داده شود.</small></div>
+  </div>
+  <div class="panel calcbox"><h3>حباب سکه از منبع</h3><p>قیمت حباب منتشرشده برای هر نوع سکه را مستقیماً از Tabloo نمایش می‌دهیم.</p>
+   <div class="field"><label for="bubbleType">نوع سکه</label><select id="bubbleType"><option value="COIN_EMAMI_BUBBLE_IRR">حباب سکه امامی</option><option value="COIN_BAHAR_BUBBLE_IRR">حباب سکه بهار آزادی</option><option value="COIN_HALF_BUBBLE_IRR">حباب نیم‌سکه</option><option value="COIN_QUARTER_BUBBLE_IRR">حباب ربع‌سکه</option><option value="COIN_GRAMI_BUBBLE_IRR">حباب سکه گرمی</option></select></div>
+   <div class="result"><small>آخرین مقدار حباب ثبت‌شده</small><strong id="bubbleValue">در انتظار داده</strong><small id="bubbleTime">زمان ثبت در منبع پس از دریافت نمایش داده می‌شود.</small></div>
+   <button class="secondary" id="openBubbleHistory">نمایش تاریخچه حباب ←</button>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:12px"><strong style="font-size:12px">درباره محاسبات</strong><p class="chart-meta">محاسبه تورم یک سناریو بر پایه نرخ دلخواه شماست و پیش‌بینی رسمی نیست. حباب سکه از مقدار منتشرشده در منبع داده خوانده می‌شود؛ روش محاسبه آن را منبع تعیین می‌کند.</p></div>
+</section>
+</main>
+<footer class="foot">نبض بازار · NEBZ<br>منبع قیمت و تاریخچه: Tabloo (داده‌های TGJU) · نرخ‌های جاری تقریباً هر ۳۰ دقیقه و تاریخچه‌ها روزانه به‌روزرسانی می‌شوند.<br>اطلاعات صرفاً جهت اطلاع‌رسانی است و توصیه خرید یا فروش محسوب نمی‌شود.</footer>
+</div>
+<nav class="nav" aria-label="ناوبری اصلی"><button class="active" data-page="home"><b>⌂</b>خانه</button><button data-page="markets"><b>▤</b>بازارها</button><button data-page="calculators"><b>∑</b>محاسبه‌گرها</button></nav>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const BASE='https://raw.githubusercontent.com/hidevs/tabloo/main/data/';
+const mirror=u=>u.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/','https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
+const endpoints={latest:BASE+'latest-toman.json',popular:BASE+'popular.json',historyIndex:BASE+'history/index.json'};
+const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
+const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
+const faNum=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
+const fmt=n=>faNum.format(Number(n));
+const toNum=v=>{if(typeof v==='string')v=Number(v.replace(/[,\s]/g,''));return Number.isFinite(Number(v))?Number(v):null};
+const value=x=>toNum(x?.price??x?.close??x?.value);
+const assetName=x=>nameMap[x.symbol]||x.name_fa||x.name_en||x.symbol||'دارایی';
+const groupName=c=>({currency:'ارز',gold:'طلا',coin:'سکه',crypto:'رمزارز',commodity:'کالا',precious_metal:'فلز گران‌بها',forex:'جفت‌ارز جهانی'})[c]||'سایر';
+const money=(n,c='IRT')=>{if(n==null)return'—';const v=fmt(n);return c==='USD'?'$ '+v:c==='EUR'?'€ '+v:v+' تومان'};
+const dateText=s=>{if(!s)return'نامشخص';const d=new Date(s);return Number.isNaN(d.getTime())?s:new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}).format(d)};
+function setStatus(type,msg){$('statusText').textContent=msg;$('statusDot').className='dot '+(type==='live'?'live':type==='bad'?'bad':'');const mainDot=$('mainStatusDot');if(mainDot)mainDot.className='dot '+(type==='live'?'live':type==='bad'?'bad':'')}
+async function getJSON(url){let last;for(const u of [url,mirror(url)]){try{const r=await fetch(u,{mode:'cors',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){last=e}}throw last||Error('اتصال برقرار نشد')}
+function categoryOf(x){const c=(x.category||'').toLowerCase();if(c.includes('curr')||c==='forex')return'currency';if(c.includes('gold')||c==='precious_metal')return'gold';if(c.includes('coin'))return'coin';if(c.includes('crypto'))return'crypto';if(c.includes('commodity')||c==='energy')return'commodity';return c||'other'}
+function changeHTML(x){const n=toNum(x?.change_pct??x?.change_percent);if(n==null)return'<span class="change neutral">تغییر: ناموجود</span>';return `<span class="change ${n>0?'up':n<0?'down':'neutral'}">${n>0?'▲':n<0?'▼':'•'} ${fmt(Math.abs(n))}٪</span>`}
+function staleLabel(x){if(x?.stale)return'<span class="change down">داده قدیمی</span>';if(Array.isArray(x?.quality)&&x.quality.length)return'<span class="change neutral">هشدار کیفیت</span>';return''}
+function renderFeatured(){const keys=['USD_IRR_FREE','EUR_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR','USDT_IRR'];const icons=['＄','€','Au','◈','₮'];const arr=keys.map(k=>state.bySymbol[k]).filter(Boolean);$('featuredGrid').innerHTML=arr.length?arr.map((x,i)=>`<article class="asset"><div class="asset-top"><div class="asset-icon">${icons[i]||'◆'}</div>${changeHTML(x)}</div><div class="asset-name">${assetName(x)}</div><div class="asset-price">${money(value(x),x.currency)}</div><div class="asset-unit">${x.unit==='gram'?'هر گرم':x.unit==='coin'?'هر قطعه':x.currency==='USD'?'دلار آمریکا':'واحد اعلامی منبع'} ${staleLabel(x)}</div></article>`).join(''):'<div class="statebox" style="grid-column:1/-1"><strong>قیمت منتخب در دسترس نیست</strong>منبع فعلاً نمادهای منتخب را منتشر نکرده است.</div>';const dollar=state.bySymbol.USD_IRR_FREE,gold=state.bySymbol.GOLD_18K_IRR,coin=state.bySymbol.COIN_EMAMI_IRR;$('marketLeadPrice').textContent=dollar?money(value(dollar),dollar.currency):'داده موجود نیست';$('leadChange').innerHTML=dollar?changeHTML(dollar):'—';$('sideGoldPrice').textContent=gold?money(value(gold),gold.currency):'—';$('sideCoinPrice').textContent=coin?money(value(coin),coin.currency):'—';}
+function renderMarkets(){const q=$('marketSearch').value.trim().toLocaleLowerCase('fa');const filtered=state.items.filter(x=>(state.category==='all'||categoryOf(x)===state.category)&&(`${assetName(x)} ${x.symbol}`).toLocaleLowerCase('fa').includes(q));const visible=filtered.slice(0,state.marketLimit);$('marketList').innerHTML=filtered.length?visible.map(x=>`<div class="rowitem"><div><div class="rowname">${assetName(x)}</div><div class="rowsub">${x.symbol} · ${groupName(categoryOf(x))} ${x.stale?'· قدیمی':Array.isArray(x.quality)&&x.quality.length?'· هشدار کیفیت':''}</div></div><div class="rowprice">${money(value(x),x.currency)}</div><div class="rowchange">${changeHTML(x)}</div></div>`).join('')+(filtered.length>visible.length?`<button class="secondary" id="loadMoreMarkets" style="width:100%;margin-top:8px">نمایش ${fmt(Math.min(120,filtered.length-visible.length))} دارایی دیگر · ${fmt(filtered.length-visible.length)} باقی‌مانده</button>`:''):'<div class="statebox"><strong>دارایی پیدا نشد</strong>عبارت جست‌وجو یا گروه انتخابی را تغییر بده.</div>';const more=$('loadMoreMarkets');if(more)more.addEventListener('click',()=>{state.marketLimit+=120;renderMarkets()})}
+function renderBubbles(){const keys=['COIN_EMAMI_BUBBLE_IRR','COIN_BAHAR_BUBBLE_IRR','COIN_HALF_BUBBLE_IRR','COIN_QUARTER_BUBBLE_IRR','COIN_GRAMI_BUBBLE_IRR'];const arr=keys.map(k=>state.bySymbol[k]).filter(Boolean);$('bubbleGrid').innerHTML=arr.length?arr.map(x=>`<article class="asset"><div class="asset-name">${assetName(x)}</div><div class="asset-price">${money(value(x),x.currency)}</div><div class="asset-unit">${x.timestamp_jalali?'ثبت: '+x.timestamp_jalali:'ثبت‌شده در منبع'} ${staleLabel(x)}</div></article>`).join(''):'<div class="statebox" style="grid-column:1/-1"><strong>داده حباب در دسترس نیست</strong>منبع برای این نمادها مقدار منتشر نکرده است.</div>'}
+function renderInsights(){const changes=state.items.map(x=>toNum(x.change_pct)).filter(n=>n!==null);const pos=changes.filter(n=>n>0).length,neg=changes.filter(n=>n<0).length,unch=changes.length-pos-neg;$('insights').innerHTML=`<div class="insight"><div class="insighticon">↗</div><div><strong>پراکندگی تغییرات ثبت‌شده</strong><span>${changes.length?`${fmt(pos)} دارایی با تغییر مثبت، ${fmt(neg)} با تغییر منفی و ${fmt(unch)} بدون تغییر ثبت‌شده.`:'درصد تغییر برای دارایی‌های فعلی موجود نیست.'}</span></div></div><div class="insight"><div class="insighticon">◷</div><div><strong>تازگی داده</strong><span>آخرین انتشار فایل قیمت: ${dateText(state.updatedAt)}. نرخ‌ها طبق برنامه منبع، حدود هر ۳۰ دقیقه منتشر می‌شوند.</span></div></div>`}
+function filterHistory(rows,range){if(range==='all')return rows;const days=Number(range.replace('d',''));const last=new Date(rows[rows.length-1]?.t||rows[rows.length-1]?.date);if(Number.isNaN(last.getTime()))return rows;const cutoff=new Date(last);cutoff.setDate(cutoff.getDate()-days);return rows.filter(r=>new Date(r.t)>=cutoff)}
+function downsample(rows,max=260){if(rows.length<=max)return rows;const out=[];for(let i=0;i<max;i++){const idx=Math.round(i*(rows.length-1)/(max-1));out.push(rows[idx])}return out}
+function drawChart(rows,meta){const wrap=$('chartWrap');const tip=$('chartTip');if(!rows.length){wrap.innerHTML='<div class="statebox"><strong>تاریخچه خالی است</strong>برای این بازه داده تاریخی ثبت نشده است.</div>';return}
+const shown=downsample(rows),W=1000,H=270,pad={l:18,r:18,t:18,b:34};const values=shown.map(r=>toNum(r.close)).filter(v=>v!==null);if(!values.length){wrap.innerHTML='<div class="statebox"><strong>داده قابل رسم نیست</strong>مقادیر پایانی معتبر در فایل تاریخچه یافت نشد.</div>';return}
+const min=Math.min(...values),max=Math.max(...values),span=(max-min)||Math.max(1,max*.01);const x=i=>pad.l+i/(shown.length-1||1)*(W-pad.l-pad.r);const y=v=>pad.t+(max-v)/span*(H-pad.t-pad.b);
+let d='';shown.forEach((r,i)=>{const v=toNum(r.close);if(v===null)return;d+=(d?' L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)});const area=d+` L ${x(shown.length-1)} ${H-pad.b} L ${x(0)} ${H-pad.b} Z`;const latest=rows[rows.length-1],first=rows[0],lastVal=toNum(latest.close),firstVal=toNum(first.close),pct=firstVal?((lastVal-firstVal)/firstVal*100):null;
+wrap.innerHTML=`<svg id="priceChart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="نمودار واقعی قیمت تاریخی ${$('chartTitle').textContent}"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8c477" stop-opacity=".3"/><stop offset="1" stop-color="#e8c477" stop-opacity="0"/></linearGradient></defs><g stroke="#9aabc1" stroke-opacity=".12" stroke-width="1"><path d="M${pad.l} ${y(min)}H${W-pad.r}"/><path d="M${pad.l} ${y((min+max)/2)}H${W-pad.r}"/><path d="M${pad.l} ${y(max)}H${W-pad.r}"/></g><path d="${area}" fill="url(#chartFill)"/><path d="${d}" fill="none" stroke="#e8c477" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line id="crosshair" x1="0" y1="${pad.t}" x2="0" y2="${H-pad.b}" stroke="#fff" stroke-opacity=".65" stroke-dasharray="4 4" style="display:none"/><rect id="chartTouch" x="${pad.l}" y="${pad.t}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b}" fill="transparent" style="cursor:crosshair"/></svg><div class="chart-tip" id="chartTip"></div>`;
+const summary=$('chartSummary');summary.innerHTML=`<div><small>آخرین قیمت پایانی</small><strong>${money(lastVal,meta.currency)}</strong></div><div><small>بیشترین در بازه</small><strong>${money(Math.max(...rows.map(r=>toNum(r.high)??-Infinity)),meta.currency)}</strong></div><div><small>کمترین در بازه</small><strong>${money(Math.min(...rows.map(r=>toNum(r.low)??Infinity)),meta.currency)}</strong></div><div><small>تغییر بازه</small><strong class="${pct>0?'up':pct<0?'down':'neutral'}">${pct===null?'—':(pct>0?'+':'')+fmt(pct)+'٪'}</strong></div>`;
+$('chartMeta').textContent=`منبع: تاریخچه روزانه Tabloo · از ${first.date_jalali||dateText(first.t)} تا ${latest.date_jalali||dateText(latest.t)} · ${fmt(rows.length)} کندل واقعی · ${fmt(rows.filter(r=>Array.isArray(r.quality)&&r.quality.length).length)} رکورد دارای پرچم کیفیت · آخرین بازسازی تاریخچه: ${dateText(meta.history_published_at)}`;
+const svg=$('priceChart'),rect=$('chartTouch'),cross=$('crosshair'),tooltip=$('chartTip');const onPointer=e=>{const b=svg.getBoundingClientRect();const clientX=e.clientX??e.touches?.[0]?.clientX;if(clientX==null)return;const ratio=Math.max(0,Math.min(1,(clientX-b.left)/b.width));const idx=Math.round(ratio*(shown.length-1));const r=shown[idx];const cx=x(idx);cross.setAttribute('x1',cx);cross.setAttribute('x2',cx);cross.style.display='';tooltip.style.display='block';tooltip.textContent=`${r.date_jalali||''}  ·  ${money(toNum(r.close),meta.currency)}`;const rtlX=Math.min(Math.max(8,((clientX-b.left)/b.width)*100),75);tooltip.style.left=rtlX+'%';tooltip.style.right='auto'};rect.addEventListener('pointermove',onPointer);rect.addEventListener('pointerdown',onPointer);rect.addEventListener('pointerleave',()=>{cross.style.display='none';tooltip.style.display='none'}); }
+async function loadChart(symbol=state.currentChart){state.currentChart=symbol;$('chartSymbol').value=symbol;const meta=state.historyIndex.find(x=>x.symbol===symbol);$('chartTitle').textContent=meta?.name_fa||nameMap[symbol]||symbol;$('chartWrap').innerHTML='<div class="skeleton" style="height:100%"></div>';if(!meta){$('chartWrap').innerHTML='<div class="statebox"><strong>تاریخچه موجود نیست</strong>این نماد در فهرست تاریخچه‌های منتشرشده قرار ندارد.</div>';$('chartSummary').innerHTML='';return}
+try{let payload=state.historyCache[symbol];if(!payload){payload=await getJSON(meta.url||BASE+meta.file);state.historyCache[symbol]=payload}const all=Array.isArray(payload.data)?payload.data:[];const rows=filterHistory(all,state.range);drawChart(rows,{currency:meta.currency,history_published_at:meta.history_published_at})}catch(e){$('chartWrap').innerHTML=`<div class="statebox"><strong>دریافت تاریخچه ممکن نشد</strong>ارتباط با فایل آرشیو برقرار نشد. اتصال را بررسی و دوباره تلاش کن.</div>`;$('chartSummary').innerHTML='';$('chartMeta').textContent=String(e.message||e)}}
+function populateHistoryOptions(){const sel=$('chartSymbol');sel.innerHTML='';const ordered=[...state.historyIndex].filter(x=>x&&x.symbol).sort((a,b)=>String(a.category||'').localeCompare(String(b.category||''))||String(a.name_fa||a.symbol).localeCompare(String(b.name_fa||b.symbol),'fa'));const groups=new Map();ordered.forEach(meta=>{const label=groupName(meta.category);let group=groups.get(label);if(!group){group=document.createElement('optgroup');group.label=label;groups.set(label,group);sel.appendChild(group)}const opt=document.createElement('option');opt.value=meta.symbol;opt.textContent=meta.name_fa||meta.symbol;group.appendChild(opt)});if(!ordered.some(x=>x.symbol===state.currentChart)&&ordered.length)state.currentChart=ordered[0].symbol;sel.value=state.currentChart} 
+function renderAll(){renderFeatured();renderMarkets();renderBubbles();renderInsights();const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'}
+async function loadCurrent(){if(state.loading)return;state.loading=true;setStatus('',state.items.length?'در حال به‌روزرسانی':'در حال اتصال');try{const [latest,popular,index]=await Promise.all([getJSON(endpoints.latest),getJSON(endpoints.popular),getJSON(endpoints.historyIndex)]);const records=[];Object.values(latest?.data?.categories||{}).forEach(list=>{if(Array.isArray(list))records.push(...list)});const pop=Array.isArray(popular?.data)?popular.data:[];const map=new Map([...records,...pop].filter(x=>x?.symbol).map(x=>[x.symbol,x]));state.items=[...map.values()].filter(x=>value(x)!==null);state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at;state.historyIndex=Array.isArray(index?.data)?index.data:[];populateHistoryOptions();setStatus('live','متصل به داده بازار');$('updatedAt').textContent=dateText(state.updatedAt);renderAll();await loadChart(state.currentChart)}catch(e){setStatus('bad','قطع ارتباط');if(!state.items.length){$('featuredGrid').innerHTML='<div class="statebox" style="grid-column:1/-1"><strong>دریافت قیمت‌ها ناموفق بود</strong>اینترنت را بررسی کن و دکمه به‌روزرسانی را بزن.</div>';$('marketList').innerHTML='<div class="statebox"><strong>بازار در دسترس نیست</strong>اتصال به منبع عمومی برقرار نشد.</div>';$('chartWrap').innerHTML='<div class="statebox"><strong>نمودار بارگذاری نشد</strong>پس از برقراری اتصال دوباره تلاش کن.</div>'}}finally{state.loading=false}}
+function calcInflation(){const raw=[$('amount').value,$('inflationRate').value,$('months').value];if(raw.some(v=>!String(v).trim())){$('inflationResult').textContent='—';$('inflationDetail').textContent='برای محاسبه، هر سه فیلد را تکمیل کن.';return}const [amount,rate,months]=raw.map(Number);if(!Number.isFinite(amount)||!Number.isFinite(rate)||!Number.isFinite(months)||amount<0||rate<0||months<0){$('inflationResult').textContent='ورودی نامعتبر';$('inflationDetail').textContent='هر سه مقدار باید عدد صفر یا بزرگ‌تر باشند.';return}const factor=Math.pow(1+rate/100,months/12),future=amount*factor;$('inflationResult').textContent=money(future,'IRT');$('inflationDetail').textContent=`افزایش برآوردی: ${money(future-amount,'IRT')} · رشد تجمعی ${fmt((factor-1)*100)}٪`}
+function nav(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));document.querySelectorAll('[data-quick-chart]').forEach(b=>b.addEventListener('click',()=>{const symbol=b.dataset.quickChart;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),80)}));$('refreshBtn').addEventListener('click',loadCurrent);$('marketSearch').addEventListener('input',()=>{state.marketLimit=120;renderMarkets()});$('categoryFilter').addEventListener('change',e=>{state.category=e.target.value;state.marketLimit=120;renderMarkets()});$('chartSymbol').addEventListener('change',e=>loadChart(e.target.value));$('rangeTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;state.range=b.dataset.range;document.querySelectorAll('#rangeTabs button').forEach(x=>x.classList.toggle('active',x===b));loadChart(state.currentChart)});$('calcInflation').addEventListener('click',calcInflation);['amount','inflationRate','months'].forEach(id=>$(id).addEventListener('input',calcInflation));$('bubbleType').addEventListener('change',()=>{const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'});$('openBubbleHistory').addEventListener('click',()=>{const map={COIN_EMAMI_BUBBLE_IRR:'COIN_EMAMI_BUBBLE_IRR',COIN_BAHAR_BUBBLE_IRR:'COIN_BAHAR_BUBBLE_IRR',COIN_HALF_BUBBLE_IRR:'COIN_HALF_BUBBLE_IRR',COIN_QUARTER_BUBBLE_IRR:'COIN_QUARTER_BUBBLE_IRR',COIN_GRAMI_BUBBLE_IRR:'COIN_GRAMI_BUBBLE_IRR'};const symbol=$('bubbleType').value;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);window.scrollTo({top:$('chartWrap').getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'})});
+try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
+loadCurrent();setInterval(()=>loadCurrent(),5*60*1000);
+})();
+</script>
+</body></html>
