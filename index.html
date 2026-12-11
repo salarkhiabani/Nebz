@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090f1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>نبض | بازار و محاسبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090f1d;
+      --bg2: #0d1526;
+      --surface: rgba(22, 32, 52, .78);
+      --surface-2: #17233a;
+      --surface-3: #1d2b45;
+      --line: rgba(199, 215, 241, .09);
+      --text: #f2f5fc;
+      --muted: #91a0ba;
+      --gold: #e6c27b;
+      --gold-2: #b88d4b;
+      --green: #57d6a0;
+      --red: #ff7b83;
+      --blue: #8eb6ff;
+      --shadow: 0 18px 48px rgba(0,0,0,.24);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); font-family: Vazirmatn, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(ellipse at 87% -10%, rgba(80, 107, 160, .22), transparent 35%),
+                  radial-gradient(ellipse at -5% 38%, rgba(180, 139, 73, .10), transparent 32%),
+                  linear-gradient(180deg, #0b1322 0%, #080e1a 72%);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { width: min(100%, 520px); margin: 0 auto; min-height: 100vh; padding: max(16px, env(safe-area-inset-top)) 17px calc(108px + env(safe-area-inset-bottom)); }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin: 3px 1px 22px; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:14px; color:#151a22; background:linear-gradient(145deg,#f3d89e,#ba8e4a); box-shadow:0 7px 22px rgba(212,171,103,.18); }
+    .brand-mark svg { width:23px; height:23px; }
+    .brand-name { font-size:17px; font-weight:800; letter-spacing:-.4px; line-height:1.15; }
+    .brand-sub { display:block; color:var(--muted); font-size:10px; font-weight:500; letter-spacing:1.9px; direction:ltr; text-align:right; margin-top:3px; }
+    .top-actions { display:flex; align-items:center; gap:8px; }
+    .icon-btn { width:39px; height:39px; display:grid; place-items:center; border:1px solid var(--line); border-radius:14px; color:#c8d3e6; background:rgba(255,255,255,.035); }
+    .icon-btn svg { width:17px; height:17px; }
+    .status-pill { display:flex; align-items:center; gap:7px; color:var(--muted); padding:7px 10px; border:1px solid var(--line); border-radius:99px; font-size:10px; background:rgba(255,255,255,.025); }
+    .status-dot { width:6px; height:6px; border-radius:50%; background:#67748a; box-shadow:0 0 0 3px rgba(103,116,138,.12); }
+    .status-pill.live .status-dot { background:var(--green); box-shadow:0 0 0 3px rgba(87,214,160,.12); }
+    .status-pill.stale .status-dot { background:var(--gold); box-shadow:0 0 0 3px rgba(230,194,123,.12); }
+    .page { display:none; animation:appear .24s ease; }
+    .page.active { display:block; }
+    @keyframes appear { from { opacity:0; transform:translateY(7px); } to {opacity:1; transform:none;} }
+    .eyebrow { color:var(--gold); font-size:10px; font-weight:700; letter-spacing:.7px; }
+    .page-heading { display:flex; justify-content:space-between; align-items:flex-end; margin:4px 2px 15px; }
+    .page-heading h1 { margin:4px 0 0; font-size:23px; letter-spacing:-.7px; font-weight:800; }
+    .subcopy { color:var(--muted); font-size:11px; margin-top:3px; }
+    .hero-card { position:relative; overflow:hidden; padding:20px; border:1px solid rgba(231,198,135,.19); border-radius:27px; background:linear-gradient(132deg,rgba(49,57,72,.92),rgba(22,31,49,.97) 48%,rgba(16,25,42,.98)); box-shadow:var(--shadow); }
+    .hero-card:before { content:""; position:absolute; width:230px; height:230px; border-radius:50%; left:-72px; top:-104px; border:1px solid rgba(232,198,128,.10); box-shadow:0 0 0 19px rgba(232,198,128,.025),0 0 0 39px rgba(232,198,128,.018); }
+    .hero-top { position:relative; display:flex; justify-content:space-between; align-items:center; }
+    .hero-label { font-size:11px; color:#c6d0df; }
+    .source-tag { display:flex; gap:6px; align-items:center; font-size:9px; color:#e7d0a6; padding:5px 8px; background:rgba(230,194,123,.09); border:1px solid rgba(230,194,123,.16); border-radius:99px; }
+    .source-tag svg { width:12px; height:12px; }
+    .hero-price { position:relative; margin:13px 0 3px; font-size:31px; font-weight:800; letter-spacing:-.8px; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
+    .hero-unit { color:#aebbd0; font-size:10px; }
+    .hero-foot { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,.08); margin-top:15px; padding-top:13px; }
+    .hero-foot .hint { color:#aebbd0; font-size:10px; }
+    .live-change { display:inline-flex; align-items:center; gap:4px; direction:ltr; font-size:11px; font-weight:700; }
+    .up { color:var(--green)!important; } .down { color:var(--red)!important; } .neutral { color:var(--muted)!important; }
+    .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin:13px 0 24px; }
+    .metric-card { min-width:0; padding:14px; border-radius:20px; border:1px solid var(--line); background:linear-gradient(150deg,rgba(27,41,64,.78),rgba(17,27,45,.8)); }
+    .metric-head { display:flex; justify-content:space-between; align-items:center; gap:6px; color:#b6c2d6; font-size:10px; }
+    .metric-icon { width:26px;height:26px; display:grid;place-items:center; border-radius:9px; color:var(--gold); background:rgba(230,194,123,.10); font-size:13px; }
+    .metric-value { margin-top:10px; font-size:18px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
+    .metric-unit { color:var(--muted); font-size:9px; margin-top:2px; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin:0 2px 11px; }
+    .section-head h2 { font-size:14px; margin:0; font-weight:700; }
+    .text-link { border:0; background:none; color:var(--gold); font-size:10px; padding:5px; }
+    .asset-list { border:1px solid var(--line); border-radius:21px; overflow:hidden; background:rgba(20,30,48,.65); }
+    .asset-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-bottom:1px solid rgba(210,222,242,.055); }
+    .asset-row:last-child { border-bottom:0; }
+    .asset-left { display:flex; align-items:center; gap:10px; min-width:0; }
+    .asset-icon { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:12px; font-size:14px; background:rgba(230,194,123,.09); color:var(--gold); }
+    .asset-name { font-size:11px; font-weight:650; }
+    .asset-code { font-size:9px; color:var(--muted); direction:ltr; text-align:right; }
+    .asset-right { text-align:left; direction:ltr; min-width:0; }
+    .asset-price { font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .asset-change { font-size:9px; margin-top:2px; }
+    .quick-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:22px 0 7px; }
+    .quick-card { display:flex; align-items:center; gap:11px; text-align:right; padding:13px; border:1px solid var(--line); border-radius:18px; background:rgba(21,32,51,.74); color:var(--text); }
+    .quick-icon { width:37px;height:37px; flex:0 0 37px; display:grid;place-items:center; border-radius:12px; color:#172033; background:linear-gradient(145deg,#f2d89e,#c29a5c); }
+    .quick-icon svg { width:18px;height:18px; }
+    .quick-title { font-size:11px; font-weight:700; }
+    .quick-desc { font-size:9px; color:var(--muted); margin-top:2px; }
+    .card { padding:17px; border:1px solid var(--line); border-radius:23px; background:linear-gradient(145deg,rgba(24,37,59,.9),rgba(15,25,42,.94)); box-shadow:0 12px 32px rgba(0,0,0,.12); margin-bottom:13px; }
+    .card-title { display:flex; align-items:center; gap:9px; margin-bottom:13px; }
+    .card-title-icon { width:34px;height:34px;display:grid;place-items:center;border-radius:12px;color:var(--gold);background:rgba(230,194,123,.10); }
+    .card-title-icon svg { width:18px;height:18px; }
+    .card-title strong { display:block;font-size:12px; }
+    .card-title span { display:block;color:var(--muted);font-size:9px;margin-top:1px; }
+    .segmented { display:flex; gap:4px; padding:4px; background:rgba(5,11,21,.55); border:1px solid var(--line); border-radius:15px; margin-bottom:14px; }
+    .seg-btn { flex:1; padding:9px 5px; border:0; border-radius:11px; background:transparent; color:var(--muted); font-size:10px; font-weight:650; }
+    .seg-btn.active { color:#1b2330; background:linear-gradient(135deg,#f0d69d,#c59b5b); box-shadow:0 4px 12px rgba(195,153,87,.16); }
+    .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field { display:block; min-width:0; margin-bottom:11px; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; color:#aebbd0; font-size:10px; margin:0 2px 6px; }
+    .field input, .field select { width:100%; min-width:0; height:45px; padding:0 12px; color:var(--text); outline:none; border:1px solid rgba(198,215,242,.12); border-radius:13px; background:rgba(4,10,19,.48); font-size:12px; font-weight:600; transition:.2s; }
+    .field input:focus, .field select:focus { border-color:rgba(230,194,123,.55); box-shadow:0 0 0 3px rgba(230,194,123,.08); }
+    .field input::placeholder { color:#5f6c82; font-weight:400; }
+    .field select { appearance:none; background-image:linear-gradient(45deg,transparent 50%,#a7b3c9 50%),linear-gradient(135deg,#a7b3c9 50%,transparent 50%); background-position: left 15px center,left 10px center; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
+    .field select option { background:#101a2c; }
+    .primary-btn { width:100%; height:47px; display:flex; justify-content:center; align-items:center; gap:8px; color:#1d2634; border:0; border-radius:14px; background:linear-gradient(125deg,#f1d89f,#c69c5c); box-shadow:0 8px 18px rgba(203,163,99,.13); font-size:12px; font-weight:800; }
+    .primary-btn:active { transform:scale(.99); }
+    .primary-btn svg { width:17px;height:17px; }
+    .result-panel { position:relative; overflow:hidden; margin-top:13px; padding:15px; border-radius:17px; border:1px solid rgba(230,194,123,.17); background:linear-gradient(135deg,rgba(230,194,123,.09),rgba(21,34,54,.45)); }
+    .result-label { color:#b7c2d5; font-size:10px; }
+    .result-value { margin-top:5px; font-size:21px; font-weight:800; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
+    .result-meta { display:flex; justify-content:space-between; gap:8px; margin-top:8px; color:var(--muted); font-size:9px; }
+    .result-meta strong { color:#e7cd99; font-size:10px; }
+    .formula-note { color:#7888a2; font-size:9px; line-height:1.9; margin:11px 2px 0; }
+    .bubble-summary { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+    .mini-result { padding:11px; border:1px solid var(--line); border-radius:14px; background:rgba(3,10,20,.26); }
+    .mini-result span { display:block; color:var(--muted); font-size:9px; }
+    .mini-result strong { display:block; margin-top:5px; font-size:13px; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
+    .data-note { display:flex; align-items:flex-start; gap:7px; color:#8d9bb2; font-size:9px; line-height:1.8; margin:10px 2px 0; }
+    .data-note svg { flex:0 0 13px; width:13px;height:13px; margin-top:2px; color:var(--gold); }
+    .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+    .search-wrap { position:relative; flex:1; }
+    .search-wrap svg { position:absolute; right:12px; top:50%; transform:translateY(-50%); width:15px; color:#8392aa; }
+    .search-wrap input { width:100%; height:42px; padding:0 37px 0 12px; color:var(--text); outline:none; border:1px solid var(--line); border-radius:13px; background:rgba(19,30,49,.8); font-size:11px; }
+    .unit-toggle { display:flex; align-items:center; height:42px; padding:3px; border:1px solid var(--line); border-radius:13px; background:rgba(19,30,49,.8); }
+    .unit-toggle button { height:34px; min-width:39px; border:0; border-radius:10px; background:transparent; color:var(--muted); font-size:9px; }
+    .unit-toggle button.active { color:#202a39; background:var(--gold); font-weight:800; }
+    .currency-list { border:1px solid var(--line); border-radius:20px; overflow:hidden; background:rgba(20,30,48,.65); }
+    .empty-state { text-align:center; padding:29px 18px; color:var(--muted); font-size:11px; line-height:2; }
+    .empty-icon { width:47px;height:47px;display:grid;place-items:center;border-radius:16px;margin:0 auto 10px;color:var(--gold);background:rgba(230,194,123,.09); }
+    .empty-icon svg { width:22px;height:22px; }
+    .refresh-note { text-align:center; color:#75849d; font-size:9px; padding:13px 8px 0; }
+    .bottom-nav { position:fixed; z-index:20; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,520px); padding:9px 18px calc(10px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(8,14,26,.90),rgba(8,14,26,.98)); backdrop-filter:blur(20px); border-top:1px solid rgba(191,210,239,.08); display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+    .nav-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 5px 4px; border:0; border-radius:14px; color:#72819a; background:transparent; font-size:9px; font-weight:600; }
+    .nav-btn svg { width:19px;height:19px; stroke-width:1.8; }
+    .nav-btn.active { color:var(--gold); background:rgba(230,194,123,.075); }
+    .toast { position:fixed; z-index:50; left:50%; bottom:calc(94px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); opacity:0; pointer-events:none; padding:10px 14px; border:1px solid rgba(230,194,123,.2); border-radius:13px; background:#1b2940; color:#f0d9ac; font-size:10px; white-space:nowrap; transition:.2s; box-shadow:var(--shadow); }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .footnote { text-align:center; color:#687891; font-size:9px; line-height:1.9; margin:17px 5px 0; }
+    .loading-shimmer { background:linear-gradient(90deg,rgba(255,255,255,.025),rgba(255,255,255,.07),rgba(255,255,255,.025)); background-size:200% 100%; animation:shimmer 1.4s linear infinite; border-radius:8px; }
+    @keyframes shimmer { to {background-position:-200% 0;} }
+    @media (min-width:520px) { .app-shell { padding-top:24px; } .bottom-nav { border-left:1px solid var(--line); border-right:1px solid var(--line); border-radius:20px 20px 0 0; } }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5 9 11l3.2 3.2L20 6.5"/><path d="M14.7 6.5H20v5.3"/><path d="M4 20h16" opacity=".5"/></svg></div>
+        <div><div class="brand-name">نبض بازار</div><span class="brand-sub">NEBZ • FINANCE</span></div>
+      </div>
+      <div class="top-actions">
+        <div id="connectionStatus" class="status-pill"><span class="status-dot"></span><span id="connectionText">در حال اتصال</span></div>
+        <button class="icon-btn" id="refreshBtn" aria-label="به‌روزرسانی" title="به‌روزرسانی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-market">
+      <div class="page-heading"><div><div class="eyebrow">نمای کلی بازار</div><h1>نبض امروز</h1><div class="subcopy" id="lastUpdated">آخرین دریافت: —</div></div><div class="status-pill"><span class="status-dot"></span><span>بازار آزاد</span></div></div>
+      <article class="hero-card">
+        <div class="hero-top"><span class="hero-label">دلار آمریکا · بازار آزاد</span><span class="source-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M17 7.5c0-1.6-2.2-2.5-5-2.5S7 6 7 7.5s1.5 2.4 5 3 5 1.4 5 3-2.2 3-5 3-5-.9-5-2.5"/></svg> TGJU FEED</span></div>
+        <div class="hero-price" id="heroDollar">—</div><div class="hero-unit">تومان · هر دلار</div>
+        <div class="hero-foot"><span class="hint">آخرین نرخ ثبت‌شده در منبع</span><span class="live-change neutral" id="heroDollarChange">—</span></div>
+      </article>
+      <div class="metric-grid">
+        <article class="metric-card"><div class="metric-head"><span>طلای ۱۸ عیار</span><span class="metric-icon">✧</span></div><div class="metric-value" id="metricGold">—</div><div class="metric-unit">تومان / گرم</div></article>
+        <article class="metric-card"><div class="metric-head"><span>سکه امامی</span><span class="metric-icon">◉</span></div><div class="metric-value" id="metricCoin">—</div><div class="metric-unit">تومان / قطعه</div></article>
+      </div>
+      <div class="section-head"><h2>شاخص‌های منتخب</h2><button class="text-link" data-goto="currencies">همه ارزها ←</button></div>
+      <div class="asset-list" id="marketAssets">
+        <div class="empty-state"><div class="empty-icon">◌</div>در انتظار دریافت نرخ‌های زنده از سرور…</div>
+      </div>
+      <div class="quick-grid">
+        <button class="quick-card" data-goto="calculators" data-calc="inflation"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h14v18H5zM8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg></span><span><span class="quick-title">ماشین‌حساب تورم</span><span class="quick-desc">محاسبه ارزش پول</span></span></button>
+        <button class="quick-card" data-goto="calculators" data-calc="coin"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><path d="M12 6.5v11M9.5 9h5"/></svg></span><span><span class="quick-title">حباب طلا و سکه</span><span class="quick-desc">ارزش ذاتی و حباب</span></span></button>
+      </div>
+      <div class="footnote">قیمت‌ها از فید بازار TGJU دریافت می‌شوند؛ زمان به‌روزرسانی به وضعیت بازار و دسترس‌پذیری منبع وابسته است.</div>
+    </section>
+
+    <section class="page" id="page-calculators">
+      <div class="page-heading"><div><div class="eyebrow">ابزارهای مالی</div><h1>محاسبه‌گر هوشمند</h1><div class="subcopy">محاسبات شفاف با نرخ‌های بازار</div></div></div>
+      <div class="segmented" role="tablist" aria-label="نوع محاسبه"><button class="seg-btn active" data-calculator="inflation">تورم</button><button class="seg-btn" data-calculator="gold">حباب طلا</button><button class="seg-btn" data-calculator="coin">حباب سکه</button></div>
+
+      <div id="calc-inflation" class="calc-pane">
+        <article class="card">
+          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16M6 16l4-5 3 2 5-7"/><path d="M15 6h3v3"/></svg></span><div><strong>ماشین‌حساب تورم</strong><span>ارزش معادل پول با تورم مرکب سالانه</span></div></div>
+          <div class="field full"><label for="inflationAmount">مبلغ اولیه (تومان)</label><input id="inflationAmount" inputmode="decimal" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰" value="100000000" /></div>
+          <div class="field-grid">
+            <div class="field"><label for="inflationRate">نرخ تورم سالانه (%)</label><input id="inflationRate" inputmode="decimal" value="40" /></div>
+            <div class="field"><label for="inflationMonths">مدت (ماه)</label><input id="inflationMonths" inputmode="decimal" value="12" /></div>
+          </div>
+          <button class="primary-btn" id="calculateInflation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5zM8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/></svg>محاسبه ارزش تعدیل‌شده</button>
+          <div class="result-panel" id="inflationResult" aria-live="polite"><div class="result-label">ارزش معادل در پایان دوره</div><div class="result-value" id="inflationFuture">—</div><div class="result-meta"><span>افزایش موردنیاز برای حفظ قدرت خرید</span><strong id="inflationGain">—</strong></div><div class="result-meta"><span>قدرت خرید مبلغ اولیه در پایان دوره</span><strong id="inflationReal">—</strong></div></div>
+          <p class="formula-note">فرمول: مبلغ × (۱ + نرخ تورم سالانه) به توان (تعداد ماه ÷ ۱۲). نرخ تورم را خودت وارد می‌کنی؛ این بخش به‌معنای دریافت شاخص رسمی CPI نیست.</p>
+        </article>
+      </div>
+
+      <div id="calc-gold" class="calc-pane" hidden>
+        <article class="card">
+          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 8 5-8 13L4 8l8-5Z"/><path d="m4 8 8 3 8-3M12 11v10"/></svg></span><div><strong>حباب طلای ۱۸ عیار</strong><span>مقایسه قیمت بازار با ارزش نظری اونس جهانی</span></div></div>
+          <div class="bubble-summary">
+            <div class="mini-result"><span>قیمت بازار هر گرم</span><strong id="goldMarketPrice">—</strong></div>
+            <div class="mini-result"><span>ارزش نظری هر گرم</span><strong id="goldFairPrice">—</strong></div>
+          </div>
+          <div class="result-panel"><div class="result-label">اختلاف قیمت بازار با ارزش نظری</div><div class="result-value" id="goldBubbleValue">—</div><div class="result-meta"><span>درصد اختلاف</span><strong id="goldBubblePct">—</strong></div><div class="result-meta"><span>مبنای اونس جهانی</span><strong id="goldOunceText">—</strong></div></div>
+          <div class="data-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>ارزش نظری با فرمول اونس × دلار ÷ ۳۱٫۱۰۳۵ × عیار ۷۵٪ محاسبه می‌شود؛ اجرت، مالیات، سود فروشنده و اختلاف بازار داخلی در آن لحاظ نشده است.</span></div>
+        </article>
+      </div>
+
+      <div id="calc-coin" class="calc-pane" hidden>
+        <article class="card">
+          <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M9 10h6m-6 4h6"/></svg></span><div><strong>ماشین‌حساب حباب سکه</strong><span>ارزش ذاتی بر پایه وزن و عیار استاندارد</span></div></div>
+          <div class="field full"><label for="coinType">نوع سکه</label><select id="coinType"><option value="sekee">تمام سکه امامی</option><option value="sekeb">تمام سکه بهار آزادی</option><option value="nim">نیم سکه</option><option value="rob">ربع سکه</option><option value="gerami">سکه گرمی</option></select></div>
+          <div class="bubble-summary">
+            <div class="mini-result"><span>قیمت بازار</span><strong id="coinMarketPrice">—</strong></div>
+            <div class="mini-result"><span>ارزش ذاتی</span><strong id="coinIntrinsicPrice">—</strong></div>
+          </div>
+          <div class="result-panel"><div class="result-label">حباب سکه</div><div class="result-value" id="coinBubbleValue">—</div><div class="result-meta"><span>درصد حباب نسبت به ارزش ذاتی</span><strong id="coinBubblePct">—</strong></div><div class="result-meta"><span>وزن استاندارد انتخاب‌شده</span><strong id="coinWeight">—</strong></div></div>
+          <div class="data-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>ارزش ذاتی = وزن سکه × عیار ۹۰۰ ÷ عیار ۷۵۰ × قیمت هر گرم طلای ۱۸ عیار. نتیجه یک برآورد نظری است و هزینه ضرب، عرضه‌وتقاضا و اختلاف خریدوفروش را جداگانه لحاظ نمی‌کند.</span></div>
+        </article>
+      </div>
+      <div class="footnote">اعداد محاسباتی برای برآورد و تحلیل‌اند و توصیه خرید یا فروش محسوب نمی‌شوند.</div>
+    </section>
+
+    <section class="page" id="page-currencies">
+      <div class="page-heading"><div><div class="eyebrow">نرخ‌های بازار آزاد</div><h1>تابلوی ارزها</h1><div class="subcopy" id="currencyCount">دریافت همه نمادهای ارزی موجود در فید</div></div></div>
+      <div class="toolbar">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="currencySearch" placeholder="جست‌وجوی ارز یا نماد…" autocomplete="off" /></div>
+        <div class="unit-toggle"><button class="active" data-unit="toman">تومان</button><button data-unit="rial">ریال</button></div>
+      </div>
+      <div class="currency-list" id="currencyList"><div class="empty-state"><div class="empty-icon">◌</div>برای دریافت نرخ‌ها، اتصال رایگان بازار را فعال کن.</div></div>
+      <div class="refresh-note" id="currencyRefreshNote">به‌روزرسانی خودکار هر ۳۰ ثانیه</div>
+      <div class="footnote">همه نرخ‌ها مطابق واحدی است که TGJU برای نماد مربوطه منتشر می‌کند. نرخ ین ژاپن در فید ممکن است برای ۱۰۰ ین درج شود.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <button class="nav-btn active" data-page="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>بازار</span></button>
+    <button class="nav-btn" data-page="calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/></svg><span>محاسبه‌گر</span></button>
+    <button class="nav-btn" data-page="currencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="18" r="1.5" fill="currentColor"/></svg><span>ارزها</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      // پس از ساخت Cloudflare Worker، آدرس آن را در خط زیر جایگزین کن.
+      const RATES_API = 'https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/api/rates';
+      const state = { current: {}, receivedAt: null, stale: false, error: null, unit: 'toman', activeCalc: 'inflation', page: 'market', requestInFlight: false };
+      const currencyNames = {
+        price_dollar_rl: ['دلار آمریکا','USD'], price_eur: ['یورو','EUR'], price_gbp: ['پوند انگلیس','GBP'],
+        price_aed: ['درهم امارات','AED'], price_try: ['لیر ترکیه','TRY'], price_cad: ['دلار کانادا','CAD'],
+        price_aud: ['دلار استرالیا','AUD'], price_chf: ['فرانک سوئیس','CHF'], price_cny: ['یوان چین','CNY'],
+        price_jpy: ['ین ژاپن · هر ۱۰۰ ین','JPY × 100'], price_krw: ['وون کره جنوبی','KRW'], price_rub: ['روبل روسیه','RUB'],
+        price_sar: ['ریال سعودی','SAR'], price_iqd: ['دینار عراق','IQD'], price_omr: ['ریال عمان','OMR'],
+        price_kwd: ['دینار کویت','KWD'], price_qar: ['ریال قطر','QAR'], price_bhd: ['دینار بحرین','BHD'],
+        price_afn: ['افغانی','AFN'], price_inr: ['روپیه هند','INR'], price_pkr: ['روپیه پاکستان','PKR'],
+        price_azn: ['منات آذربایجان','AZN'], price_gel: ['لاری گرجستان','GEL'], price_myr: ['رینگیت مالزی','MYR'],
+        price_sgd: ['دلار سنگاپور','SGD'], price_nok: ['کرون نروژ','NOK'], price_sek: ['کرون سوئد','SEK'],
+        price_dkk: ['کرون دانمارک','DKK'], price_nzd: ['دلار نیوزیلند','NZD'], price_thb: ['بات تایلند','THB'],
+        price_azn: ['منات آذربایجان','AZN'], price_hkd: ['دلار هنگ‌کنگ','HKD'], price_krw: ['وون کره جنوبی','KRW']
+      };
+      const coinInfo = {
+        sekee: { name:'تمام سکه امامی', weight:8.133 }, sekeb:{ name:'تمام سکه بهار آزادی', weight:8.133 },
+        nim:{ name:'نیم سکه', weight:4.0665 }, rob:{ name:'ربع سکه', weight:2.03325 }, gerami:{ name:'سکه گرمی', weight:1.01 }
+      };
+      const assetMap = {
+        usd: { keys:['price_dollar_rl','usd'], name:'دلار آمریکا', code:'USD', divisor:10 },
+        eur: { keys:['price_eur'], name:'یورو', code:'EUR', divisor:10 },
+        aed: { keys:['price_aed'], name:'درهم امارات', code:'AED', divisor:10 },
+        gbp: { keys:['price_gbp'], name:'پوند انگلیس', code:'GBP', divisor:10 },
+        gold: { keys:['geram18','gold18'], name:'طلای ۱۸ عیار', code:'۱۸K', divisor:10 },
+        coin: { keys:['sekee'], name:'سکه امامی', code:'EMAMI', divisor:10 },
+        ounce: { keys:['ons'], name:'اونس جهانی طلا', code:'XAU', divisor:1 }
+      };
+      const fmt = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('fa-IR', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
+      const fmtLatin = (n, digits=0) => Number.isFinite(n) ? new Intl.NumberFormat('en-US', { maximumFractionDigits:digits, minimumFractionDigits:digits }).format(n) : '—';
+      const parseNum = (value) => {
+        const normalized = String(value ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,،\s]/g,'').replace(/٫/g,'.');
+        const n = Number(normalized); return Number.isFinite(n) ? n : NaN;
+      };
+      function item(keys) {
+        for (const key of keys) {
+          const found = state.current?.[key];
+          if (found) return found;
+        }
+        return null;
+      }
+      function rawPrice(keys) {
+        const x = item(keys); if (!x) return NaN;
+        const value = typeof x === 'number' ? x : (x.p ?? x.price?.value ?? x.price ?? x.value);
+        return parseNum(value);
+      }
+      function marketValue(keys, divisor=10) {
+        const n = rawPrice(keys); return Number.isFinite(n) ? n / divisor : NaN;
+      }
+      function changePercent(keys) {
+        const x = item(keys); if (!x) return NaN;
+        return parseNum(x.dp ?? x.change_percent ?? x.change?.percent);
+      }
+      function signedChange(keys) {
+        const x = item(keys); if (!x) return NaN;
+        let d = parseNum(x.d ?? x.change?.amount?.value ?? x.change);
+        // The raw TGJU feed uses dt as the signed direction; mapped API alternatives may return signed values.
+        if (Number.isFinite(d) && x.dt && /کاهش|منفی|low|down/i.test(String(x.dt))) d = -Math.abs(d);
+        return d;
+      }
+      function displayRate(keys, divisor=10, unit=state.unit) {
+        const v = marketValue(keys, divisor);
+        if (!Number.isFinite(v)) return '—';
+        return fmt(unit === 'rial' ? v*10 : v);
+      }
+      function signedClass(keys) {
+        const x = item(keys); const direction = String(x?.dt ?? x?.change?.status ?? '').toLowerCase();
+        if (/low|down|کاهش/.test(direction)) return 'down';
+        if (/high|up|افزایش/.test(direction)) return 'up';
+        const d = signedChange(keys); return d > 0 ? 'up' : d < 0 ? 'down' : 'neutral';
+      }
+      function signedLabel(keys) {
+        const p = changePercent(keys); if (!Number.isFinite(p)) return '—';
+        const cls = signedClass(keys); const sign = cls === 'down' ? '−' : cls === 'up' ? '+' : '';
+        return `${sign}${fmtLatin(Math.abs(p),2)}%`;
+      }
+      function money(n, unit='تومان') { return Number.isFinite(n) ? `${fmt(n)} ${unit}` : '—'; }
+      function setStatus(kind, text) {
+        const el = $('connectionStatus'); el.className = `status-pill ${kind || ''}`;
+        $('connectionText').textContent = text;
+      }
+      function toast(message) {
+        const el = $('toast'); el.textContent = message; el.classList.add('show');
+        clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+      function updateMarket() {
+        const dollar = marketValue(assetMap.usd.keys,10);
+        const gold = marketValue(assetMap.gold.keys,10);
+        const coin = marketValue(assetMap.coin.keys,10);
+        $('heroDollar').textContent = fmt(dollar);
+        $('heroDollarChange').textContent = signedLabel(assetMap.usd.keys);
+        $('heroDollarChange').className = `live-change ${signedClass(assetMap.usd.keys)}`;
+        $('metricGold').textContent = fmt(gold);
+        $('metricCoin').textContent = fmt(coin);
+        $('lastUpdated').textContent = state.receivedAt ? `آخرین دریافت: ${new Date(state.receivedAt).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}` : 'آخرین دریافت: —';
+        const keys = [assetMap.usd,assetMap.eur,assetMap.aed,assetMap.gold,assetMap.coin,assetMap.ounce];
+        $('marketAssets').innerHTML = keys.map((a,i) => {
+          const v = marketValue(a.keys,a.divisor);
+          const val = a.divisor === 1 ? fmt(v,2) : fmt(v);
+          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${['＄','€','د','✧','◉','◎'][i]}</span><div><div class="asset-name">${a.name}</div><div class="asset-code">${a.code}</div></div></div><div class="asset-right"><div class="asset-price">${val}</div><div class="asset-change ${signedClass(a.keys)}">${signedLabel(a.keys)}</div></div></div>`;
+        }).join('');
+        recalcBubbles();
+      }
+      function buildCurrencies() {
+        const keys = Object.keys(state.current || {}).filter(k => /^price_/i.test(k));
+        keys.sort((a,b) => (currencyNames[a]?.[0] || a).localeCompare(currencyNames[b]?.[0] || b,'fa'));
+        const search = ($('currencySearch').value || '').trim().toLowerCase();
+        const filtered = keys.filter(k => {
+          const info = currencyNames[k] || [k.replace(/^price_/,'').replace(/_/g,' '),k.replace(/^price_/,'').toUpperCase()];
+          return `${info[0]} ${info[1]} ${k}`.toLowerCase().includes(search);
+        });
+        $('currencyCount').textContent = `${fmt(filtered.length)} نماد از ${fmt(keys.length)} نرخ ارزی موجود در فید`;
+        if (!filtered.length) {
+          $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div>${keys.length ? 'موردی مطابق جست‌وجو پیدا نشد.' : 'در داده دریافتی، نماد ارزی با پیشوند price_ پیدا نشد.'}</div>`; return;
+        }
+        $('currencyList').innerHTML = filtered.map(k => {
+          const info = currencyNames[k] || [`ارز ${k.replace(/^price_/,'').replace(/_/g,' ')}`, k.replace(/^price_/,'').toUpperCase()];
+          const divisor = 10; // TGJU reports JPY per 100 yen in Rial; divide by 10 for Toman.
+          const value = marketValue([k],divisor);
+          const display = state.unit === 'rial' ? fmt(value*10) : fmt(value);
+          const suffix = k === 'price_jpy' ? (state.unit==='rial'?'ریال / ۱۰۰ ین':'تومان / ۱۰۰ ین') : (state.unit==='rial'?'ریال':'تومان');
+          return `<div class="asset-row"><div class="asset-left"><span class="asset-icon">${info[1].slice(0,2)}</span><div><div class="asset-name">${info[0]}</div><div class="asset-code">${info[1]}</div></div></div><div class="asset-right"><div class="asset-price">${display}</div><div class="asset-change ${signedClass([k])}">${signedLabel([k])} · ${suffix}</div></div></div>`;
+        }).join('');
+      }
+      function recalcBubbles() {
+        const usd = marketValue(assetMap.usd.keys,10);
+        const gold18 = marketValue(assetMap.gold.keys,10);
+        const ounce = marketValue(assetMap.ounce.keys,1);
+        const coinKey = $('coinType')?.value || 'sekee';
+        const coinMarket = marketValue([coinKey],10);
+        const fairGold = Number.isFinite(usd) && Number.isFinite(ounce) ? ounce * usd / 31.1034768 * .75 : NaN;
+        const goldGap = gold18 - fairGold;
+        $('goldMarketPrice').textContent = money(gold18);
+        $('goldFairPrice').textContent = money(fairGold);
+        $('goldBubbleValue').textContent = Number.isFinite(goldGap) ? `${goldGap>0?'+':''}${fmt(goldGap)} تومان` : 'داده کافی نیست';
+        $('goldBubbleValue').className = `result-value ${goldGap>0?'up':goldGap<0?'down':'neutral'}`;
+        $('goldBubblePct').textContent = Number.isFinite(fairGold) && fairGold !== 0 ? `${goldGap>0?'+':''}${fmt(goldGap/fairGold*100,2)}٪` : '—';
+        $('goldOunceText').textContent = Number.isFinite(ounce) ? `${fmt(ounce,2)} دلار` : '—';
+        const info = coinInfo[coinKey];
+        const intrinsic = Number.isFinite(gold18) ? info.weight * .9 / .75 * gold18 : NaN;
+        const gap = coinMarket - intrinsic;
+        $('coinMarketPrice').textContent = money(coinMarket);
+        $('coinIntrinsicPrice').textContent = money(intrinsic);
+        $('coinBubbleValue').textContent = Number.isFinite(gap) ? `${gap>0?'+':''}${fmt(gap)} تومان` : 'داده کافی نیست';
+        $('coinBubbleValue').className = `result-value ${gap>0?'up':gap<0?'down':'neutral'}`;
+        $('coinBubblePct').textContent = Number.isFinite(intrinsic) && intrinsic !== 0 ? `${gap>0?'+':''}${fmt(gap/intrinsic*100,2)}٪` : '—';
+        $('coinWeight').textContent = `${fmt(info.weight,4)} گرم · عیار ۹۰۰`;
+      }
+      async function fetchRates(force=false) {
+        if (state.requestInFlight) return;
+        state.requestInFlight = true;
+        if (!Object.keys(state.current).length) setStatus('', 'در حال اتصال');
+        try {
+          if (RATES_API.includes('YOUR-WORKER-NAME')) throw new Error('ابتدا اتصال رایگان نرخ‌ها را طبق راهنما فعال کن.');
+          const response = await fetch(`${RATES_API}${force?'?fresh=1':''}`, { cache:'no-store', headers:{'Accept':'application/json'} });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = await response.json();
+          const current = payload.current || payload.data?.current || payload.data || {};
+          if (!current || typeof current !== 'object' || !Object.keys(current).length) throw new Error('Empty rates payload');
+          state.current = current; state.receivedAt = payload.receivedAt || new Date().toISOString(); state.stale = Boolean(payload.stale); state.error = null;
+          setStatus(state.stale ? 'stale' : 'live', state.stale ? 'داده ذخیره‌شده' : 'متصل به TGJU');
+          $('currencyRefreshNote').textContent = state.stale ? 'ارتباط با منبع قطع است؛ آخرین داده ذخیره‌شده نمایش داده می‌شود.' : 'به‌روزرسانی خودکار هر ۳۰ ثانیه';
+          updateMarket(); buildCurrencies();
+        } catch (error) {
+          state.error = error;
+          setStatus('stale', Object.keys(state.current).length ? 'اتصال ناپایدار' : 'بدون اتصال');
+          if (!Object.keys(state.current).length) {
+            $('marketAssets').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>اتصال به سرویس نرخ برقرار نشد.<br><span style="font-size:9px">پس از راه‌اندازی سرور پروژه، دوباره تلاش کن.</span></div>`;
+            $('currencyList').innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div>نرخ زنده در دسترس نیست.<br>آدرس اتصال رایگان TGJU را در تنظیمات پروژه وارد کن.</div>`;
+          } else {
+            toast('اتصال به TGJU برقرار نشد؛ آخرین داده نمایش داده می‌شود.');
+          }
+        } finally { state.requestInFlight = false; }
+      }
+      function showPage(name) {
+        state.page = name;
+        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active',p.id === `page-${name}`));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active',b.dataset.page === name));
+        if (name === 'currencies') buildCurrencies();
+        if (name === 'calculators') recalcBubbles();
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+      function showCalculator(name) {
+        state.activeCalc = name;
+        document.querySelectorAll('[data-calculator]').forEach(b => b.classList.toggle('active',b.dataset.calculator === name));
+        document.querySelectorAll('.calc-pane').forEach(p => p.hidden = p.id !== `calc-${name}`);
+        if (name !== 'inflation') recalcBubbles();
+      }
+      function calculateInflation() {
+        const amount = parseNum($('inflationAmount').value);
+        const rate = parseNum($('inflationRate').value);
+        const months = parseNum($('inflationMonths').value);
+        if (!(amount >= 0) || !(rate > -100) || !(months >= 0)) { toast('مقادیر ورودی را بررسی کن.'); return; }
+        const factor = Math.pow(1 + rate/100, months/12);
+        const future = amount * factor;
+        const real = amount / factor;
+        $('inflationFuture').textContent = money(future);
+        $('inflationGain').textContent = `${fmt(factor*100-100,2)}٪ · ${money(future-amount)}`;
+        $('inflationReal').textContent = money(real);
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click',() => showPage(b.dataset.page)));
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click',() => {
+        showPage(b.dataset.goto); if (b.dataset.calc) showCalculator(b.dataset.calc);
+      }));
+      document.querySelectorAll('[data-calculator]').forEach(b => b.addEventListener('click',() => showCalculator(b.dataset.calculator)));
+      document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click',() => {
+        state.unit = b.dataset.unit; document.querySelectorAll('[data-unit]').forEach(x => x.classList.toggle('active',x===b)); buildCurrencies();
+      }));
+      $('refreshBtn').addEventListener('click',() => fetchRates(true));
+      $('currencySearch').addEventListener('input',buildCurrencies);
+      $('coinType').addEventListener('change',recalcBubbles);
+      $('calculateInflation').addEventListener('click',calculateInflation);
+      ['inflationAmount','inflationRate','inflationMonths'].forEach(id => $(id).addEventListener('keydown',e => { if(e.key==='Enter') calculateInflation(); }));
+      calculateInflation();
+      // Telegram Mini App integration: expand to the available mobile viewport and use native close/gesture settings.
+      try {
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#090f1d'); tg.setBackgroundColor?.('#090f1d'); tg.enableClosingConfirmation?.(); }
+      } catch (_) { /* Browser preview: Telegram bridge is optional. */ }
+      fetchRates();
+      setInterval(() => fetchRates(), 30000);
+    })();
+  </script>
+</body>
+</html>
