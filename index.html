@@ -346,7 +346,7 @@ const BASE='https://raw.githubusercontent.com/hidevs/tabloo/main/data/';
 const mirror=u=>u.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/','https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
 const endpoints={latest:BASE+'latest-toman.json',popular:BASE+'popular.json',historyIndex:BASE+'history/index.json'};
 const COINLORE='https://api.coinlore.com/api/v2/';
-const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],dollar24hChange:null,range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
+const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],cryptoError:null,dollar24hChange:null,range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
 const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',GRAM_USD:'گرام (TON)',TON_USD:'گرام (TON)',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
 const faNum=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
 const fmt=n=>faNum.format(Number(n));
@@ -377,8 +377,8 @@ function renderFeatured(){
  const btc=cards.find(c=>c.d.key==='BTC_USD');
  const gram=cards.find(c=>c.d.key==='TON_USD');
  $('featuredGrid').innerHTML=cards.map(({d,x})=>{
-  const price=x?money(value(x),x.currency):['BTC_USD','ETH_USD','TON_USD'].includes(d.key)?'در حال دریافت…':'در انتظار داده';
-  const unit=x?(x.category==='crypto'?(x.cmc_rank?`رتبه ${fmt(x.cmc_rank)} · CoinLore`:'CoinLore · قیمت جهانی'):(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان')):'منبع قیمت در حال بررسی';
+  const price=x?money(value(x),x.currency):(['BTC_USD','ETH_USD','TON_USD'].includes(d.key)?(state.cryptoError?'داده دریافت نشد':'در حال دریافت…'):'در انتظار داده');
+  const unit=x?(x.category==='crypto'?(x.cmc_rank?`رتبه ${fmt(x.cmc_rank)} · CoinLore`:'CoinLore · قیمت جهانی'):(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان')):(state.cryptoError&&['BTC_USD','ETH_USD','TON_USD'].includes(d.key)?'خطای اتصال به منبع رمزارز':'منبع قیمت در حال بررسی');
   return `<button type="button" class="asset asset-button" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
    <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?changeHTML(x):'<span class="change neutral">—</span>'}</div>
    <div class="asset-name">${d.label}</div><div class="asset-price">${price}</div>
@@ -427,7 +427,7 @@ try{let payload=state.historyCache[symbol];if(!payload){payload=await getJSON(me
 function populateHistoryOptions(){const sel=$('chartSymbol');sel.innerHTML='';const ordered=[...state.historyIndex].filter(x=>x&&x.symbol).sort((a,b)=>String(a.category||'').localeCompare(String(b.category||''))||String(a.name_fa||a.symbol).localeCompare(String(b.name_fa||b.symbol),'fa'));const groups=new Map();ordered.forEach(meta=>{const label=groupName(meta.category);let group=groups.get(label);if(!group){group=document.createElement('optgroup');group.label=label;groups.set(label,group);sel.appendChild(group)}const opt=document.createElement('option');opt.value=meta.symbol;opt.textContent=meta.name_fa||meta.symbol;group.appendChild(opt)});if(!ordered.some(x=>x.symbol===state.currentChart)&&ordered.length)state.currentChart=ordered[0].symbol;sel.value=state.currentChart} 
 function renderAll(){renderFeatured();renderMarkets();renderBubbles();renderInsights();const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'}
 async function loadTopCryptos(){
- const urlFor=start=>`${COINLORE}screener/?sort=volume_24h&order=desc&start=${start}&limit=100`;
+ const urlFor=start=>`${COINLORE}screener/?sort=volume&order=desc&start=${start}&limit=100`;
  try{
   // CoinLore screener is sorted by 24h traded volume; fetch two pages for 200 assets.
   const pages=await Promise.all([0,100].map(async start=>{
@@ -439,7 +439,7 @@ async function loadTopCryptos(){
   const unique=new Map();
   raw.forEach(c=>{if(c&&c.id!=null&&c.symbol&&Number(c.price_usd)>0)unique.set(String(c.id),c)});
   const records=[...unique.values()]
-   .sort((a,b)=>Number(b.volume_24h_usd??b.volume_24h??0)-Number(a.volume_24h_usd??a.volume_24h??0))
+   .sort((a,b)=>Number(b.volume_24h_usd??b.volume_24h??b.volume24??0)-Number(a.volume_24h_usd??a.volume_24h??a.volume24??0))
    .slice(0,200)
    .map(c=>({
     id:c.id,
@@ -452,12 +452,13 @@ async function loadTopCryptos(){
     currency:'USD',
     change_pct:Number(c.percent_change_24h),
     market_cap:Number(c.market_cap_usd??c.market_cap),
-    volume_24h:Number(c.volume_24h_usd??c.volume_24h),
+    volume_24h:Number(c.volume_24h_usd??c.volume_24h??c.volume24),
     cmc_rank:Number(c.rank),
     source:'CoinLore',
     stale:false
    })).filter(x=>Number.isFinite(x.price)&&x.price>0);
-  if(!records.length)throw new Error('CoinLore returned no valid crypto records');
+  if(!records.length)throw new Error('CoinLore پاسخ معتبر و دارای قیمت برنگرداند');
+  state.cryptoError=null;
   state.items=state.items.filter(x=>categoryOf(x)!=='crypto'||x.symbol==='USDT_IRR').concat(records);
   state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));
   records.forEach(x=>{
@@ -473,6 +474,8 @@ async function loadTopCryptos(){
   return true;
  }catch(error){
   console.warn('CoinLore crypto data unavailable:',error);
+  state.cryptoError=String(error?.message||error);
+  renderFeatured();renderMarkets();
   const foot=$('marketFoot');
   if(foot)foot.textContent='دریافت فهرست رمزارزها از CoinLore ناموفق بود؛ اتصال را بررسی و دوباره تلاش کن.';
   showMiniToast('دریافت اطلاعات رمزارزها از CoinLore ناموفق بود.');
