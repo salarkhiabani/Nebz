@@ -761,7 +761,7 @@ async function loadTopCryptos(){
   // Fetch local Iran-market quotes and exact featured CoinLore IDs independently.
   const [iranResult,pagesResult,featuredResult,nobitexResult]=await Promise.allSettled([
    getJSON(IRAN_MARKET_CRYPTO),
-   Promise.all([fetchCoinLorePage(0,100),fetchCoinLorePage(100,100)]),
+   Promise.all([0,100,200,300,400].map(start=>fetchCoinLorePage(start,100))),
    fetchCoinLoreFeaturedQuotes(),
    loadNobitexEthQuote()
   ]);
@@ -860,13 +860,23 @@ async function loadTopCryptos(){
 
   // Sort the loaded CoinLore universe by its published 24h volume.
   mapped.sort((a,b)=>(b.volume_24h||0)-(a.volume_24h||0));
-  const records=mapped.slice(0,200);
+  const records=mapped.slice(0,500);
 
-  // Keep the two requested featured assets even if outside the top-200 slice.
-  for(const ticker of ['ETH','GRAM']){
-   const special=mapped.find(x=>x.ticker===ticker);
-   if(special&&!records.some(x=>x.ticker===ticker))records.push(special);
+  // Reserve places for every cryptocurrency shown on the home page.
+  // If a featured asset is outside the volume-ranked top 500, replace the
+  // lowest-ranked non-featured row so the final universe remains capped at 500.
+  const featuredTickers=['BTC','ETH','GRAM','USDT'];
+  for(const ticker of featuredTickers){
+   const special=mapped.find(x=>String(x.ticker||'').toUpperCase()===ticker);
+   if(special&&!records.some(x=>String(x.ticker||'').toUpperCase()===ticker)){
+    const replaceAt=records.length>=500
+      ? records.map((x,i)=>({x,i})).reverse().find(({x})=>!featuredTickers.includes(String(x.ticker||'').toUpperCase()))?.i
+      : -1;
+    if(replaceAt!==undefined&&replaceAt>=0)records.splice(replaceAt,1,special);
+    else if(records.length<500)records.push(special);
+   }
   }
+  records.sort((a,b)=>(b.volume_24h||0)-(a.volume_24h||0));
 
   // If the USD ticker feed failed but the exact-quote endpoint succeeded, keep its quote.
   if(!records.some(x=>x.ticker==='ETH')&&nobitexEth){
@@ -998,7 +1008,7 @@ async function loadCurrent(){
   const pinnedSymbols=['USD_IRR_FREE','EUR_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR','COIN_BAHAR_IRR','COIN_HALF_IRR','COIN_QUARTER_IRR','COIN_GRAMI_IRR','COIN_EMAMI_BUBBLE_IRR','COIN_BAHAR_BUBBLE_IRR','COIN_HALF_BUBBLE_IRR','COIN_QUARTER_BUBBLE_IRR','COIN_GRAMI_BUBBLE_IRR'];
   const validLocal=[...map.values()].filter(x=>{
    const cat=categoryOf(x),v=value(x),stamp=Date.parse(x.timestamp||x.timestamp_tehran||'');
-   const allowed=['currency','gold','coin'];
+   const allowed=['currency','gold','coin','precious_metal','commodity','energy'];
    const qualityClean=!Array.isArray(x.quality)||x.quality.length===0;
    const fresh=!x.stale&&qualityClean&&(!Number.isFinite(stamp)||now-stamp<72*60*60*1000);
    const meaningful=String(x.name_fa||'').trim()!==''&&String(x.name_fa||'').trim().toUpperCase()!==String(x.symbol||'').toUpperCase();
@@ -1006,16 +1016,20 @@ async function loadCurrent(){
   });
   const pinned=pinnedSymbols.map(k=>map.get(k)).filter(x=>x&&value(x)>0&&!x.stale&&(!Array.isArray(x.quality)||x.quality.length===0));
   const pinnedSet=new Set(pinned.map(x=>x.symbol));
-  const localItems=[...pinned,...validLocal.filter(x=>!pinnedSet.has(x.symbol))]
-   .sort((a,b)=>{
-    const rank=x=>pinnedSet.has(x.symbol)?pinnedSymbols.indexOf(x.symbol):-1;
-    if(pinnedSet.has(a.symbol)||pinnedSet.has(b.symbol)){
-     if(pinnedSet.has(a.symbol)&&pinnedSet.has(b.symbol))return rank(a)-rank(b);
-     return pinnedSet.has(a.symbol)?-1:1;
-    }
-    const priority=x=>x.market==='iran_free'?0:x.market==='iran_gold'?1:2;
-    return priority(a)-priority(b)||String(a.name_fa||'').localeCompare(String(b.name_fa||''),'fa');
-   }).slice(0,100);
+  const sortLocal=(a,b)=>{
+   const rank=x=>pinnedSet.has(x.symbol)?pinnedSymbols.indexOf(x.symbol):-1;
+   if(pinnedSet.has(a.symbol)||pinnedSet.has(b.symbol)){
+    if(pinnedSet.has(a.symbol)&&pinnedSet.has(b.symbol))return rank(a)-rank(b);
+    return pinnedSet.has(a.symbol)?-1:1;
+   }
+   const priority=x=>x.market==='iran_free'?0:x.market==='iran_gold'?1:2;
+   return priority(a)-priority(b)||String(a.name_fa||'').localeCompare(String(b.name_fa||''),'fa');
+  };
+  const uniqueLocal=[...new Map([...pinned,...validLocal].map(x=>[x.symbol,x])).values()];
+  const currencyItems=uniqueLocal.filter(x=>categoryOf(x)==='currency').sort(sortLocal);
+  const goldCoinMetalItems=uniqueLocal.filter(x=>['gold','coin','precious_metal'].includes(categoryOf(x))).sort(sortLocal).slice(0,100);
+  const commodityEnergyItems=uniqueLocal.filter(x=>['commodity','energy'].includes(categoryOf(x))).sort(sortLocal).slice(0,100);
+  const localItems=[...currencyItems,...goldCoinMetalItems,...commodityEnergyItems];
   state.items=localItems;
   state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));
   state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at||latest?.meta?.published_at;
