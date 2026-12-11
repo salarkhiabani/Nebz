@@ -248,6 +248,11 @@ button.ripple-host{position:relative;overflow:hidden;isolation:isolate}
  .tap-ripple{display:none!important}
 }
 
+
+/* Telegram native fullscreen safe-area support */
+html.telegram-fullscreen body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html.telegram-fullscreen .app{min-height:100vh;min-height:100dvh}
+
 </style>
 </head>
 <body>
@@ -1193,7 +1198,36 @@ document.addEventListener('pointerdown',event=>{
  target.appendChild(r);r.addEventListener('animationend',()=>r.remove(),{once:true});
 });
 
-try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
+// Telegram Mini App: expand first, then request native fullscreen when supported.
+function setupTelegramDisplayMode(){
+ const tg=window.Telegram?.WebApp;
+ if(!tg)return;
+ try{
+  tg.ready();
+  tg.expand();
+  // Keep Telegram's status/header controls visually aligned with NEBZ.
+  try{tg.setHeaderColor?.('#081629');}catch(e){}
+  try{tg.setBackgroundColor?.('#081629');}catch(e){}
+  const supportsFullscreen=typeof tg.requestFullscreen==='function'&&
+   (typeof tg.isVersionAtLeast!=='function'||tg.isVersionAtLeast('8.0'));
+  if(supportsFullscreen&&!tg.isFullscreen){
+   // Fullscreen is a native Telegram request; unsupported clients remain expanded.
+   tg.requestFullscreen();
+  }
+  if(typeof tg.onEvent==='function'){
+   tg.onEvent('fullscreenChanged',()=>{
+    document.documentElement.classList.toggle('telegram-fullscreen',!!tg.isFullscreen);
+   });
+   tg.onEvent('fullscreenFailed',(event)=>{
+    document.documentElement.classList.remove('telegram-fullscreen');
+    console.info('NEBZ fullscreen unavailable:',event?.error||'unknown');
+   });
+  }
+ }catch(e){
+  console.info('Telegram display mode fallback:',e);
+ }
+}
+setupTelegramDisplayMode();
 initAmbientParticles();loadCurrent();setInterval(()=>loadCurrent(),5*60*1000);
 })();
 </script>
