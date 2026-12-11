@@ -235,10 +235,10 @@ button.ripple-host{position:relative;overflow:hidden;isolation:isolate}
 #ambientParticles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
 .ambient-particle{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(238,216,159,.6);box-shadow:0 0 9px rgba(229,196,110,.38);opacity:0;animation:particle-drift var(--duration,18s) linear infinite;animation-delay:var(--delay,0s)}
 @keyframes particle-drift{0%{transform:translate3d(0,12vh,0) scale(.7);opacity:0}12%{opacity:var(--opacity,.35)}82%{opacity:var(--opacity,.35)}100%{transform:translate3d(var(--dx,20px),-110vh,0) scale(1.15);opacity:0}}
-.asset-sparkline{position:absolute;left:0;right:0;bottom:0;width:100%;height:76%;z-index:0;pointer-events:none;overflow:hidden;opacity:1}
-.asset-sparkline .spark-area{stroke:none;opacity:.44}
-.asset-sparkline .spark-glow{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;opacity:.16;filter:blur(3.8px)}
-.asset-sparkline .spark-line{fill:none;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;opacity:.32;vector-effect:non-scaling-stroke}
+.asset-sparkline{position:absolute;left:0;right:0;bottom:0;width:100%;height:57%;z-index:0;pointer-events:none;overflow:hidden;opacity:1}
+.asset-sparkline .spark-area{stroke:none;opacity:.25}
+.asset-sparkline .spark-glow{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.13;filter:blur(3px)}
+.asset-sparkline .spark-line{fill:none;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round;opacity:.42;vector-effect:non-scaling-stroke}
 .asset-button.has-sparkline{background-color:transparent}
 .asset-button>*:not(.asset-sparkline){position:relative;z-index:1}
 .asset-button.has-sparkline{background-image:linear-gradient(145deg,rgba(24,43,59,.84),rgba(12,25,38,.9))}
@@ -505,7 +505,7 @@ function renderFeatured(){
   const price=x?(isCrypto?cryptoFeaturedPrice(x):`<div class="asset-price">${money(value(x),x.currency)}</div>`):(['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?`<div class="asset-price">${state.cryptoError?'داده دریافت نشد':'در حال دریافت…'}</div>`:'<div class="asset-price">در انتظار داده</div>');
   const unit=x&&isCrypto?cryptoSourceLine(x):(x?(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان'):(state.cryptoError&&['USDT_IRR','BTC_USD','ETH_USD','GRAM_USD'].includes(d.key)?'خطای دریافت رمزارز':'منبع قیمت در حال بررسی'));
   const spark=state.cryptoSparklines[d.key];
-  const sparkSvg=spark&&spark.path?`<svg class="asset-sparkline" viewBox="0 0 220 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill-${d.key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${spark.color}" stop-opacity=".20"/><stop offset="100%" stop-color="${spark.color}" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="${spark.area}" fill="url(#sparkFill-${d.key})"/><path class="spark-glow" d="${spark.path}" stroke="${spark.color}"/><path class="spark-line" d="${spark.path}" stroke="${spark.color}"/></svg>`:'';
+  const sparkSvg=spark&&spark.path?`<svg class="asset-sparkline" viewBox="0 0 220 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill-${d.key}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${spark.color}" stop-opacity=".17"/><stop offset="48%" stop-color="${spark.color}" stop-opacity=".07"/><stop offset="100%" stop-color="${spark.color}" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="${spark.area}" fill="url(#sparkFill-${d.key})"/><path class="spark-glow" d="${spark.path}" stroke="${spark.color}"/><path class="spark-line" d="${spark.path}" stroke="${spark.color}"/></svg>`:'';
   return `<button type="button" class="asset asset-button ${spark?'has-sparkline':''}" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
    ${sparkSvg}
    <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?(isCrypto?cryptoChangeHTML(x):changeHTML(x)):'<span class="change neutral">—</span>'}</div>
@@ -523,22 +523,26 @@ function renderFeatured(){
 
 
 function makeCardSparkGeometry(values){
- const vals=values.filter(v=>Number.isFinite(v)&&v>0);
- if(vals.length<4)return null;
- const min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.abs(max)*.0001||1;
- const pts=vals.map((v,i)=>({x:i/(vals.length-1)*220,y:43-(v-min)/span*31}));
- // Smooth the polyline with quadratic midpoint segments, like a market terminal sparkline.
+ const raw=values.filter(v=>Number.isFinite(v)&&v>0);
+ if(raw.length<4)return null;
+ // Light smoothing removes noisy quote-to-quote spikes without inventing a trend.
+ const smooth=raw.map((v,i)=>{
+  const a=raw[Math.max(0,i-2)],b=raw[Math.max(0,i-1)],c=v,d=raw[Math.min(raw.length-1,i+1)],e=raw[Math.min(raw.length-1,i+2)];
+  return (a+2*b+3*c+2*d+e)/9;
+ });
+ const min=Math.min(...smooth),max=Math.max(...smooth),span=max-min||Math.abs(max)*.0001||1;
+ const pts=smooth.map((v,i)=>({x:i/(smooth.length-1)*220,y:43-(v-min)/span*27}));
+ // Catmull-Rom interpolation converted to cubic Bézier segments.
  let line=`M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
- for(let i=1;i<pts.length-1;i++){
-  const midX=(pts[i].x+pts[i+1].x)/2,midY=(pts[i].y+pts[i+1].y)/2;
-  line+=` Q ${pts[i].x.toFixed(2)} ${pts[i].y.toFixed(2)} ${midX.toFixed(2)} ${midY.toFixed(2)}`;
+ for(let i=0;i<pts.length-1;i++){
+  const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6;
+  const c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+  line+=` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
  }
- const last=pts[pts.length-1];
- line+=` T ${last.x.toFixed(2)} ${last.y.toFixed(2)}`;
  const area=`${line} L 220 70 L 0 70 Z`;
- return {path:line,area,up:vals[vals.length-1]>=vals[0]};
+ return {path:line,area,up:raw[raw.length-1]>=raw[0]};
 }
-
 async function loadFeaturedCryptoSparklines(){
  const defs=[
   {key:'BTC_USD',lookup:'BTC_USD'},
@@ -565,7 +569,7 @@ async function loadFeaturedCryptoSparklines(){
   if(points.length<4)return;
   const geometry=makeCardSparkGeometry(points.map(p=>p.v));
   if(!geometry)return;
-  state.cryptoSparklines[d.key]={...geometry,color:geometry.up?'#79b9ad':'#d58b83',points:points.length};
+  state.cryptoSparklines[d.key]={...geometry,color:geometry.up?'#6da99e':'#c7837d',points:points.length};
  }));
  renderFeatured();
 }
@@ -592,7 +596,7 @@ async function loadLocalFeaturedSparklines(){
   if(points.length<4)return;
   const geometry=makeCardSparkGeometry(points.map(r=>r.v));
   if(!geometry)return;
-  state.cryptoSparklines[d.key]={...geometry,color:geometry.up?'#79b9ad':'#d58b83',points:points.length};
+  state.cryptoSparklines[d.key]={...geometry,color:geometry.up?'#6da99e':'#c7837d',points:points.length};
  }));
  renderFeatured();
 }
