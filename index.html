@@ -400,18 +400,27 @@
         $('coinBubblePct').textContent = Number.isFinite(intrinsic) && intrinsic !== 0 ? `${gap>0?'+':''}${fmt(gap/intrinsic*100,2)}٪` : '—';
         $('coinWeight').textContent = `${fmt(info.weight,4)} گرم · عیار ۹۰۰`;
       }
+      async function fetchTablooJSON(url, force=false) {
+        const mirror = url.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/', 'https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
+        let lastError = null;
+        for (const candidate of [url, mirror]) {
+          try {
+            const response = await fetch(candidate + (force ? (candidate.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), { cache: force ? 'no-store' : 'default', mode: 'cors' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return await response.json();
+          } catch (err) { lastError = err; }
+        }
+        throw lastError || new Error('Tabloo unavailable');
+      }
       async function fetchRates(force=false) {
         if (state.requestInFlight) return;
         state.requestInFlight = true;
         if (!Object.keys(state.current).length) setStatus('', 'در حال اتصال به Tabloo');
         try {
-          const cacheBust = force ? `?t=${Date.now()}` : '';
-          const [popularResponse, latestResponse] = await Promise.all([
-            fetch(TABLOO_POPULAR + cacheBust, { cache: force ? 'no-store' : 'default' }),
-            fetch(TABLOO_LATEST + cacheBust, { cache: force ? 'no-store' : 'default' })
+          const [popularPayload, latestPayload] = await Promise.all([
+            fetchTablooJSON(TABLOO_POPULAR, force),
+            fetchTablooJSON(TABLOO_LATEST, force)
           ]);
-          if (!popularResponse.ok || !latestResponse.ok) throw new Error(`Tabloo HTTP ${popularResponse.status}/${latestResponse.status}`);
-          const [popularPayload, latestPayload] = await Promise.all([popularResponse.json(), latestResponse.json()]);
           const all = [];
           const categories = latestPayload?.data?.categories || {};
           Object.values(categories).forEach(list => { if (Array.isArray(list)) all.push(...list); });
