@@ -182,7 +182,7 @@ body.menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.asset-button.tap-pulse{animation:none}}
 
 
-/* CMC top-100 crypto market integration */
+/* CoinLore top-200 by 24h volume integration */
 .asset-icon-ethereum{background:linear-gradient(145deg,#d9e0f6,#8996bd)!important;color:#28304f!important;border-color:#e4e9ff!important;font-size:13px}
 .asset-icon-gram{background:linear-gradient(145deg,#e7f2fb,#8ea9c2)!important;color:#233c56!important;border-color:#f0f7ff!important;font-size:22px;font-weight:900}
 .crypto-fiat-card{border-color:rgba(229,196,110,.25);background:linear-gradient(135deg,rgba(229,196,110,.12),rgba(35,35,35,.5))}
@@ -207,7 +207,7 @@ body.menu-open{overflow:hidden}
  </div>
  <div class="drawer-version">
   <span class="drawer-kicker">نسخه فعلی</span>
-  <div class="version-line"><strong>1.2.0</strong><span class="version-pill">نسخه آزمایشی</span></div>
+  <div class="version-line"><strong>1.3.0</strong><span class="version-pill">نسخه آزمایشی</span></div>
   <p>نسخه گرافیتی · رابط شیشه‌ای و داده‌های بازار</p>
  </div>
  <div class="drawer-section">
@@ -221,7 +221,7 @@ body.menu-open{overflow:hidden}
   <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>نسخه 1.4 · هشدار قیمت</strong><small>تنظیم محدوده قیمت و اعلان تغییرات مهم</small><em>در دست بررسی</em></div></div>
   <div class="roadmap-item"><i class="roadmap-dot"></i><div><strong>نسخه 1.5 · ابزارهای تحلیلی</strong><small>مقایسه بازه‌ای دارایی‌ها و نمایش بازدهی دوره‌ای</small><em>در دست بررسی</em></div></div>
  </div>
- <div class="drawer-foot"><span>داده‌های بازار: Tabloo</span><span>ساخته‌شده برای تلگرام</span></div>
+ <div class="drawer-foot"><span>داده‌های بازار: Tabloo و CoinLore</span><span>ساخته‌شده برای تلگرام</span></div>
 </aside>
 <main>
 <section class="page active" id="page-home">
@@ -309,11 +309,11 @@ body.menu-open{overflow:hidden}
   <button class="toolcard" data-goto="calculators"><div class="symbol">٪</div><strong>ماشین‌حساب تورم</strong><span>اثر تورم مرکب بر ارزش پول در طول زمان</span></button>
   <button class="toolcard" data-goto="calculators"><div class="symbol">◈</div><strong>حباب سکه</strong><span>نمایش داده حباب سکه در منبع</span></button>
   <button class="toolcard" data-goto="markets"><div class="symbol">◎</div><strong>تابلوی ارزها</strong><span>جست‌وجو و مقایسه دارایی‌های موجود</span></button>
-  <button class="toolcard crypto-fiat-card" data-goto="markets"><div class="symbol">◇</div><strong>رمزارز و فیات</strong><span>همه‌شونو داریم؛ ۱۰۰ رمزارز برتر و فهرست ارزهای فیات</span></button>
+  <button class="toolcard crypto-fiat-card" data-goto="markets"><div class="symbol">◇</div><strong>رمزارز و فیات</strong><span>همه‌شونو داریم؛ ۲۰۰ رمزارز برتر و فهرست ارزهای فیات</span></button>
  </div>
 </section>
 <section class="page" id="page-markets">
- <div class="sectionhead"><div><h2>همه بازارها</h2><p>۱۰۰ رمزارز برتر از CoinMarketCap · ارز، طلا و سکه از Tabloo</p></div></div>
+ <div class="sectionhead"><div><h2>همه بازارها</h2><p>۱۰۰ دارایی منتخب از Tabloo · ۲۰۰ رمزارز برتر از نظر حجم معاملات</p></div></div>
  <div class="toolbar"><input class="search" id="marketSearch" placeholder="جست‌وجوی دلار، طلا، سکه، بیت‌کوین..." aria-label="جست‌وجوی بازار"><select class="select" id="categoryFilter" aria-label="فیلتر گروه"><option value="all">همه دارایی‌ها</option><option value="currency">ارزها</option><option value="gold">طلا و فلزات گران‌بها</option><option value="coin">سکه و حباب</option><option value="crypto">رمزارزها</option><option value="commodity">کالاها</option></select></div>
  <div class="list" id="marketList"><div class="skeleton"></div><div class="skeleton"></div></div>
  <p class="chart-meta" id="marketFoot">واحد هر دارایی مطابق فیلد currency منبع نمایش داده می‌شود. داده‌های قدیمی با برچسب مشخص می‌شوند.</p>
@@ -336,7 +336,7 @@ body.menu-open{overflow:hidden}
  <div class="panel" style="margin-top:12px"><strong style="font-size:12px">درباره محاسبات</strong><p class="chart-meta">محاسبه تورم یک سناریو بر پایه نرخ دلخواه شماست و پیش‌بینی رسمی نیست. حباب سکه از مقدار منتشرشده در منبع داده خوانده می‌شود؛ روش محاسبه آن را منبع تعیین می‌کند.</p></div>
 </section>
 </main>
-<footer class="foot">نبض بازار · NEBZ<br>منبع قیمت و تاریخچه: Tabloo (داده‌های TGJU) · نرخ‌های جاری تقریباً هر ۳۰ دقیقه و تاریخچه‌ها روزانه به‌روزرسانی می‌شوند.<br>اطلاعات صرفاً جهت اطلاع‌رسانی است و توصیه خرید یا فروش محسوب نمی‌شود.</footer>
+<footer class="foot">نبض بازار · NEBZ<br>منبع ارز، طلا و سکه: Tabloo (داده‌های TGJU) · منبع رمزارز: CoinLore (با ذکر منبع) · نرخ‌های جاری تقریباً هر ۳۰ دقیقه و تاریخچه‌ها روزانه به‌روزرسانی می‌شوند.<br>اطلاعات صرفاً جهت اطلاع‌رسانی است و توصیه خرید یا فروش محسوب نمی‌شود.</footer>
 </div>
 <nav class="nav" aria-label="ناوبری اصلی"><button class="active" data-page="home"><b>⌂</b>خانه</button><button data-page="markets"><b>▤</b>بازارها</button><button data-page="calculators"><b>∑</b>محاسبه‌گرها</button></nav>
 <script>
@@ -345,6 +345,7 @@ const $=id=>document.getElementById(id);
 const BASE='https://raw.githubusercontent.com/hidevs/tabloo/main/data/';
 const mirror=u=>u.replace('https://raw.githubusercontent.com/hidevs/tabloo/main/','https://cdn.jsdelivr.net/gh/hidevs/tabloo@main/');
 const endpoints={latest:BASE+'latest-toman.json',popular:BASE+'popular.json',historyIndex:BASE+'history/index.json'};
+const COINLORE='https://api.coinlore.com/api/v2/';
 const state={items:[],bySymbol:{},historyIndex:[],historyCache:{},historyRows:[],range:'30d',currentChart:'USD_IRR_FREE',updatedAt:null,loading:false,category:'all',marketLimit:120};
 const nameMap={USD_IRR_FREE:'دلار آمریکا (بازار آزاد)',EUR_IRR_FREE:'یورو (بازار آزاد)',GBP_IRR_FREE:'پوند انگلیس (بازار آزاد)',AED_IRR_FREE:'درهم امارات',TRY_IRR_FREE:'لیر ترکیه',CAD_IRR_FREE:'دلار کانادا',CNY_IRR_FREE:'یوان چین',JPY_IRR_FREE:'ین ژاپن',GOLD_18K_IRR:'طلای ۱۸ عیار (هر گرم)',GOLD_24K_IRR:'طلای ۲۴ عیار (هر گرم)',COIN_EMAMI_IRR:'سکه امامی',COIN_BAHAR_IRR:'سکه بهار آزادی',COIN_HALF_IRR:'نیم‌سکه',COIN_QUARTER_IRR:'ربع‌سکه',COIN_GRAMI_IRR:'سکه گرمی',COIN_EMAMI_BUBBLE_IRR:'حباب سکه امامی',COIN_BAHAR_BUBBLE_IRR:'حباب سکه بهار آزادی',COIN_HALF_BUBBLE_IRR:'حباب نیم‌سکه',COIN_QUARTER_BUBBLE_IRR:'حباب ربع‌سکه',COIN_GRAMI_BUBBLE_IRR:'حباب سکه گرمی',USDT_IRR:'تتر',BTC_USD:'بیت‌کوین',GRAM_USD:'گرام (TON)',TON_USD:'گرام (TON)',ETH_USD:'اتریوم',SOL_USD:'سولانا'};
 const faNum=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
@@ -375,8 +376,8 @@ function renderFeatured(){
  const btc=cards.find(c=>c.d.key==='BTC_USD');
  const gram=cards.find(c=>c.d.key==='TON_USD');
  $('featuredGrid').innerHTML=cards.map(({d,x})=>{
-  const price=x?money(value(x),x.currency):d.key==='GRAM_USD'?'در حال دریافت…':'در انتظار داده';
-  const unit=x?(x.category==='crypto'?(x.cmc_rank?`رتبه ${fmt(x.cmc_rank)} · CoinMarketCap`:'CoinMarketCap · قیمت جهانی'):(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان')):'منبع قیمت در حال بررسی';
+  const price=x?money(value(x),x.currency):['BTC_USD','ETH_USD','TON_USD'].includes(d.key)?'در حال دریافت…':'در انتظار داده';
+  const unit=x?(x.category==='crypto'?(x.cmc_rank?`رتبه ${fmt(x.cmc_rank)} · CoinLore`:'CoinLore · قیمت جهانی'):(x.currency==='USD'?'قیمت جهانی · دلار':'قیمت بازار · تومان')):'منبع قیمت در حال بررسی';
   return `<button type="button" class="asset asset-button" data-asset-symbol="${d.key}" aria-label="نمایش ${d.label} در نمودار">
    <div class="asset-top"><div class="asset-icon asset-icon-${d.mark}">${d.symbol}</div>${x?changeHTML(x):'<span class="change neutral">—</span>'}</div>
    <div class="asset-name">${d.label}</div><div class="asset-price">${price}</div>
@@ -425,53 +426,73 @@ try{let payload=state.historyCache[symbol];if(!payload){payload=await getJSON(me
 function populateHistoryOptions(){const sel=$('chartSymbol');sel.innerHTML='';const ordered=[...state.historyIndex].filter(x=>x&&x.symbol).sort((a,b)=>String(a.category||'').localeCompare(String(b.category||''))||String(a.name_fa||a.symbol).localeCompare(String(b.name_fa||b.symbol),'fa'));const groups=new Map();ordered.forEach(meta=>{const label=groupName(meta.category);let group=groups.get(label);if(!group){group=document.createElement('optgroup');group.label=label;groups.set(label,group);sel.appendChild(group)}const opt=document.createElement('option');opt.value=meta.symbol;opt.textContent=meta.name_fa||meta.symbol;group.appendChild(opt)});if(!ordered.some(x=>x.symbol===state.currentChart)&&ordered.length)state.currentChart=ordered[0].symbol;sel.value=state.currentChart} 
 function renderAll(){renderFeatured();renderMarkets();renderBubbles();renderInsights();const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'}
 async function loadTopCryptos(){
- const url='https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/listings/latest?start=1&limit=100&convert=USD';
+ const urlFor=start=>`${COINLORE}screener/?sort=volume_24h&order=desc&start=${start}&limit=100`;
  try{
-  const response=await fetch(url,{mode:'cors',cache:'no-store'});
-  if(!response.ok)throw new Error('CoinMarketCap HTTP '+response.status);
-  const payload=await response.json();
-  if(!Array.isArray(payload?.data))throw new Error('CoinMarketCap response format');
-  const records=payload.data.map(c=>{
-   const q=c.quote?.USD||{};
-   return {
+  // CoinLore screener is sorted by 24h traded volume; fetch two pages for 200 assets.
+  const pages=await Promise.all([0,100].map(async start=>{
+   const r=await fetch(urlFor(start),{mode:'cors',cache:'no-store'});
+   if(!r.ok)throw new Error(`CoinLore HTTP ${r.status}`);
+   return r.json();
+  }));
+  const raw=pages.flatMap(p=>Array.isArray(p?.data)?p.data:[]);
+  const unique=new Map();
+  raw.forEach(c=>{if(c&&c.id!=null&&c.symbol&&Number(c.price_usd)>0)unique.set(String(c.id),c)});
+  const records=[...unique.values()]
+   .sort((a,b)=>Number(b.volume_24h_usd??b.volume_24h??0)-Number(a.volume_24h_usd??a.volume_24h??0))
+   .slice(0,200)
+   .map(c=>({
     id:c.id,
-    symbol:'CMC_'+c.id,
+    symbol:'COINLORE_'+c.id,
     ticker:String(c.symbol||'').toUpperCase(),
     name_en:c.name||c.symbol,
-    name_fa:({'Bitcoin':'بیت‌کوین','Ethereum':'اتریوم','Toncoin':'گرام (TON)','Tether':'تتر','BNB':'بایننس کوین','Solana':'سولانا'}[c.name]||c.name||c.symbol),
+    name_fa:({'Bitcoin':'بیت‌کوین','Ethereum':'اتریوم','Toncoin':'گرام (TON)','Tether':'تتر','BNB':'بایننس کوین','Solana':'سولانا','XRP':'ریپل','Dogecoin':'دوج‌کوین','TRON':'ترون'}[c.name]||c.name||c.symbol),
     category:'crypto',
-    price:Number(q.price),
+    price:Number(c.price_usd),
     currency:'USD',
-    change_pct:Number(q.percent_change_24h),
-    market_cap:Number(q.market_cap),
-    volume_24h:Number(q.volume_24h),
-    cmc_rank:Number(c.cmc_rank),
-    source:'CoinMarketCap',
+    change_pct:Number(c.percent_change_24h),
+    market_cap:Number(c.market_cap_usd??c.market_cap),
+    volume_24h:Number(c.volume_24h_usd??c.volume_24h),
+    cmc_rank:Number(c.rank),
+    source:'CoinLore',
     stale:false
-   };
-  }).filter(x=>Number.isFinite(x.price));
-  state.items=state.items.filter(x=>x.category!=='crypto').concat(records);
+   })).filter(x=>Number.isFinite(x.price)&&x.price>0);
+  if(!records.length)throw new Error('CoinLore returned no valid crypto records');
+  state.items=state.items.filter(x=>categoryOf(x)!=='crypto'||x.symbol==='USDT_IRR').concat(records);
   state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));
   records.forEach(x=>{
    if(x.ticker==='BTC')state.bySymbol.BTC_USD=x;
    if(x.ticker==='ETH')state.bySymbol.ETH_USD=x;
    if(x.ticker==='TON')state.bySymbol.TON_USD=x;
-   if(x.ticker==='USDT')state.bySymbol.USDT_CMC=x;
+   if(x.ticker==='USDT'){state.bySymbol.USDT_CMC=x;if(!state.bySymbol.USDT_IRR)state.bySymbol.USDT_IRR=x;}
   });
   renderFeatured();
   renderMarkets();
   const foot=$('marketFoot');
-  if(foot)foot.textContent=`۱۰۰ رمزارز برتر بر اساس رتبه CoinMarketCap · دریافت: ${dateText(payload.status?.timestamp||new Date().toISOString())} · قیمت جهانی بر حسب دلار`;
+  if(foot)foot.textContent=`۲۰۰ رمزارز برتر CoinLore بر اساس حجم معاملات ۲۴ ساعته · آخرین همگام‌سازی: ${dateText(pages[0]?.meta?.synced_at||new Date().toISOString())}`;
   return true;
  }catch(error){
-  console.warn('CoinMarketCap keyless feed unavailable:',error);
+  console.warn('CoinLore crypto data unavailable:',error);
   const foot=$('marketFoot');
-  if(foot)foot.textContent='دریافت فهرست رمزارزها از CoinMarketCap در این اتصال ناموفق بود؛ دوباره تلاش کن.';
-  showMiniToast('اتصال به فهرست رمزارزهای CoinMarketCap برقرار نشد.');
+  if(foot)foot.textContent='دریافت فهرست رمزارزها از CoinLore ناموفق بود؛ اتصال را بررسی و دوباره تلاش کن.';
+  showMiniToast('دریافت اطلاعات رمزارزها از CoinLore ناموفق بود.');
   return false;
  }
 }
-async function loadCurrent(){if(state.loading)return;state.loading=true;setStatus('',state.items.length?'در حال به‌روزرسانی':'در حال اتصال');try{const [latest,popular,index]=await Promise.all([getJSON(endpoints.latest),getJSON(endpoints.popular),getJSON(endpoints.historyIndex)]);const records=[];Object.values(latest?.data?.categories||{}).forEach(list=>{if(Array.isArray(list))records.push(...list)});const pop=Array.isArray(popular?.data)?popular.data:[];const map=new Map([...records,...pop].filter(x=>x?.symbol).map(x=>[x.symbol,x]));state.items=[...map.values()].filter(x=>value(x)!==null);state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at;state.historyIndex=Array.isArray(index?.data)?index.data:[];populateHistoryOptions();setStatus('live','متصل به داده بازار');$('updatedAt').textContent=dateText(state.updatedAt);renderAll();loadTopCryptos();await loadChart(state.currentChart)}catch(e){setStatus('bad','قطع ارتباط');if(!state.items.length){$('featuredGrid').innerHTML='<div class="statebox" style="grid-column:1/-1"><strong>دریافت قیمت‌ها ناموفق بود</strong>اینترنت را بررسی کن و دکمه به‌روزرسانی را بزن.</div>';$('marketList').innerHTML='<div class="statebox"><strong>بازار در دسترس نیست</strong>اتصال به منبع عمومی برقرار نشد.</div>';$('chartWrap').innerHTML='<div class="statebox"><strong>نمودار بارگذاری نشد</strong>پس از برقراری اتصال دوباره تلاش کن.</div>'}}finally{state.loading=false}}
+async function loadCurrent(){if(state.loading)return;state.loading=true;setStatus('',state.items.length?'در حال به‌روزرسانی':'در حال اتصال');try{const [latest,popular,index]=await Promise.all([getJSON(endpoints.latest),getJSON(endpoints.popular),getJSON(endpoints.historyIndex)]);const records=[];Object.values(latest?.data?.categories||{}).forEach(list=>{if(Array.isArray(list))records.push(...list)});const pop=Array.isArray(popular?.data)?popular.data:[];const map=new Map([...pop,...records].filter(x=>x?.symbol).map(x=>[x.symbol,x]));const now=Date.now();
+const tablooItems=[...map.values()].filter(x=>{
+ const cat=categoryOf(x),v=value(x),stamp=Date.parse(x.timestamp||x.checked_at||'');
+ const allowed=['currency','gold','coin','crypto'];
+ const qualityClean=!Array.isArray(x.quality)||x.quality.length===0;
+ const fresh=!x.stale&&(!Number.isFinite(stamp)||now-stamp<72*60*60*1000);
+ const meaningful=String(x.name_fa||'').trim()!==''&&String(x.name_fa||'').trim().toUpperCase()!==String(x.symbol||'').toUpperCase();
+ const keepLocalTether=x.symbol==='USDT_IRR';
+ return allowed.includes(cat)&&v!==null&&v>0&&qualityClean&&fresh&&meaningful&&(cat!=='crypto'||keepLocalTether);
+ }).sort((a,b)=>{
+ const priority=x=>x.market==='iran_free'?0:x.market==='iran_gold'?1:x.symbol==='USDT_IRR'?2:3;
+ return priority(a)-priority(b)||String(a.name_fa||'').localeCompare(String(b.name_fa||''),'fa');
+ }).slice(0,100);
+const existingCrypto=state.items.filter(x=>categoryOf(x)==='crypto'&&String(x.source||'')==='CoinLore');
+state.items=[...tablooItems,...existingCrypto];state.bySymbol=Object.fromEntries(state.items.map(x=>[x.symbol,x]));state.updatedAt=latest?.data?.generated_at||popular?.meta?.published_at;state.historyIndex=Array.isArray(index?.data)?index.data:[];populateHistoryOptions();setStatus('live','متصل به داده بازار');$('updatedAt').textContent=dateText(state.updatedAt);renderAll();await loadTopCryptos();await loadChart(state.currentChart)}catch(e){setStatus('bad','قطع ارتباط');if(!state.items.length){$('featuredGrid').innerHTML='<div class="statebox" style="grid-column:1/-1"><strong>دریافت قیمت‌ها ناموفق بود</strong>اینترنت را بررسی کن و دکمه به‌روزرسانی را بزن.</div>';$('marketList').innerHTML='<div class="statebox"><strong>بازار در دسترس نیست</strong>اتصال به منبع عمومی برقرار نشد.</div>';$('chartWrap').innerHTML='<div class="statebox"><strong>نمودار بارگذاری نشد</strong>پس از برقراری اتصال دوباره تلاش کن.</div>'}}finally{state.loading=false}}
 function calcInflation(){const raw=[$('amount').value,$('inflationRate').value,$('months').value];if(raw.some(v=>!String(v).trim())){$('inflationResult').textContent='—';$('inflationDetail').textContent='برای محاسبه، هر سه فیلد را تکمیل کن.';return}const [amount,rate,months]=raw.map(Number);if(!Number.isFinite(amount)||!Number.isFinite(rate)||!Number.isFinite(months)||amount<0||rate<0||months<0){$('inflationResult').textContent='ورودی نامعتبر';$('inflationDetail').textContent='هر سه مقدار باید عدد صفر یا بزرگ‌تر باشند.';return}const factor=Math.pow(1+rate/100,months/12),future=amount*factor;$('inflationResult').textContent=money(future,'IRT');$('inflationDetail').textContent=`افزایش برآوردی: ${money(future-amount,'IRT')} · رشد تجمعی ${fmt((factor-1)*100)}٪`}
 function nav(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));document.querySelectorAll('[data-quick-chart]').forEach(b=>b.addEventListener('click',()=>{const symbol=b.dataset.quickChart;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),80)}));$('refreshBtn').addEventListener('click',loadCurrent);$('marketSearch').addEventListener('input',()=>{state.marketLimit=120;renderMarkets()});$('categoryFilter').addEventListener('change',e=>{state.category=e.target.value;state.marketLimit=120;renderMarkets()});$('chartSymbol').addEventListener('change',e=>loadChart(e.target.value));$('rangeTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;state.range=b.dataset.range;document.querySelectorAll('#rangeTabs button').forEach(x=>x.classList.toggle('active',x===b));loadChart(state.currentChart)});$('calcInflation').addEventListener('click',calcInflation);['amount','inflationRate','months'].forEach(id=>$(id).addEventListener('input',calcInflation));$('bubbleType').addEventListener('change',()=>{const b=state.bySymbol[$('bubbleType').value];$('bubbleValue').textContent=b?money(value(b),b.currency):'داده موجود نیست';$('bubbleTime').textContent=b?'آخرین زمان ثبت: '+(b.timestamp_jalali||dateText(b.timestamp)):'منبع برای این نماد داده منتشر نکرده است.'});$('openBubbleHistory').addEventListener('click',()=>{const map={COIN_EMAMI_BUBBLE_IRR:'COIN_EMAMI_BUBBLE_IRR',COIN_BAHAR_BUBBLE_IRR:'COIN_BAHAR_BUBBLE_IRR',COIN_HALF_BUBBLE_IRR:'COIN_HALF_BUBBLE_IRR',COIN_QUARTER_BUBBLE_IRR:'COIN_QUARTER_BUBBLE_IRR',COIN_GRAMI_BUBBLE_IRR:'COIN_GRAMI_BUBBLE_IRR'};const symbol=$('bubbleType').value;nav('home');$('chartSymbol').value=symbol;loadChart(symbol);window.scrollTo({top:$('chartWrap').getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'})});
