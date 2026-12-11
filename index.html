@@ -167,7 +167,7 @@ body.menu-open{overflow:hidden}
 .asset-button .asset-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .asset-icon{display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:-.5px}
 .asset-icon-bitcoin{background:linear-gradient(145deg,#ffe4a0,#b77a20)!important;color:#53370c!important;border-color:#ffe5a0!important;font-size:18px}
-.asset-icon-gram{background:linear-gradient(145deg,#d9e8ef,#829da8)!important;color:#263b45!important;border-color:#e4f2f8!important;font-size:15px}
+.asset-icon-ton{background:linear-gradient(145deg,#d9e8ef,#829da8)!important;color:#263b45!important;border-color:#e4f2f8!important;font-size:15px}
 .asset-icon-gold{background:linear-gradient(145deg,#f8e6a3,#a67a28)!important;color:#594113!important}
 .asset-icon-coin{background:linear-gradient(145deg,#f7e5a5,#9b742d)!important;color:#654917!important}
 .asset-icon-crypto{background:linear-gradient(145deg,#b9e8d0,#348b70)!important;color:#123e31!important}
@@ -184,7 +184,7 @@ body.menu-open{overflow:hidden}
 
 /* CoinLore top-200 by 24h volume integration */
 .asset-icon-ethereum{background:linear-gradient(145deg,#d9e0f6,#8996bd)!important;color:#28304f!important;border-color:#e4e9ff!important;font-size:13px}
-.asset-icon-gram{background:linear-gradient(145deg,#e7f2fb,#8ea9c2)!important;color:#233c56!important;border-color:#f0f7ff!important;font-size:22px;font-weight:900}
+.asset-icon-ton{background:linear-gradient(145deg,#e7f2fb,#8ea9c2)!important;color:#233c56!important;border-color:#f0f7ff!important;font-size:22px;font-weight:900}
 .crypto-fiat-card{border-color:rgba(229,196,110,.25);background:linear-gradient(135deg,rgba(229,196,110,.12),rgba(35,35,35,.5))}
 .crypto-fiat-card .symbol{font-size:23px;color:#e5c46e}
 @media(min-width:700px){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -205,7 +205,7 @@ body.menu-open{overflow:hidden}
 .crypto-rowprice{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
 .crypto-rowprice strong{font-size:11px;color:#eee5d2;font-weight:800}
 .crypto-rowprice small{font-size:8px;color:#88847c;font-weight:500}
-.asset-icon-gram{background:linear-gradient(145deg,#f1d99b,#a7782a)!important;color:#493411!important;border-color:#f6dfa3!important;font-size:16px!important;font-weight:900!important}
+.asset-icon-ton{background:linear-gradient(145deg,#f1d99b,#a7782a)!important;color:#493411!important;border-color:#f6dfa3!important;font-size:16px!important;font-weight:900!important}
 
 </style>
 </head>
@@ -395,7 +395,7 @@ function cryptoTickerForFeatured(key){return ({BTC_USD:'BTC',ETH_USD:'ETH',TON_U
 function resolveFeaturedAsset(key){
  const alias=state.bySymbol[key];if(alias&&categoryOf(alias)==='crypto')return alias;
  const ticker=cryptoTickerForFeatured(key);
- return state.items.find(x=>categoryOf(x)==='crypto'&&x.ticker===ticker)||null;
+ return state.items.find(x=>categoryOf(x)==='crypto'&&String(x.ticker||'').toUpperCase()===ticker)||null;
 }
 function cryptoPricePair(x){
  if(!x)return{toman:null,usd:null,staleToman:false};
@@ -419,7 +419,7 @@ function cryptoMarketPrice(x){
  return `<div class="rowprice crypto-rowprice"><strong>${toman}</strong><small>${usd}</small></div>`;
 }
 function cryptoSourceLine(x){
- const tomanSource=x?.iran_source?`تومان: Iran Market Data (${String(x.iran_source).toUpperCase()})${x.iran_quality?.includes('spike')?' · هشدار کیفیت':''}`:'تومان: نرخ Iran Market Data موجود نیست';
+ const tomanSource=x?.iran_is_estimate?'تومان: برآورد محاسباتی (قیمت دلاری CoinLore × نرخ تتر Iran Market Data)':x?.iran_source?`تومان: Iran Market Data (${String(x.iran_source).toUpperCase()})`:'تومان: نرخ Iran Market Data موجود نیست';
  const usdSource=x?.price==null?'دلار: موقتاً ناموجود':'دلار: CoinLore';
  return `${tomanSource} · ${usdSource}`;
 }
@@ -432,7 +432,7 @@ function renderFeatured(){
   {key:'USDT_IRR',symbol:'₮',mark:'crypto',label:'تتر'},
   {key:'BTC_USD',symbol:'₿',mark:'bitcoin',label:'بیت‌کوین'},
   {key:'ETH_USD',symbol:'◆',mark:'ethereum',label:'اتریوم'},
-  {key:'TON_USD',symbol:'TON',mark:'gram',label:'تون‌کوین (TON)'}
+  {key:'TON_USD',symbol:'TON',mark:'ton',label:'تون‌کوین (TON)'}
  ];
  const cards=defs.map(d=>({d,x:['USDT_IRR','BTC_USD','ETH_USD','TON_USD'].includes(d.key)?resolveFeaturedAsset(d.key):(state.bySymbol[d.key]|| (d.fallback?state.bySymbol[d.fallback]:null))}));
  $('featuredGrid').innerHTML=cards.map(({d,x})=>{
@@ -456,8 +456,10 @@ function bindFeaturedCards(){
  document.querySelectorAll('.asset-button').forEach(card=>card.addEventListener('click',()=>{
   card.classList.remove('tap-pulse');void card.offsetWidth;card.classList.add('tap-pulse');
   const requested=card.dataset.assetSymbol;
-  const symbol=requested;
-  if(!state.bySymbol[symbol]){showMiniToast('قیمت این رمزارز هنوز از منبع دریافت نشده است.');return}
+  const featured=resolveFeaturedAsset(requested);
+  const symbol=featured?.iran_symbol&&state.historyIndex.some(x=>x.symbol===featured.iran_symbol)
+   ? featured.iran_symbol : requested;
+  if(!featured&&!state.bySymbol[symbol]){showMiniToast('قیمت این رمزارز هنوز از منبع دریافت نشده است.');return}
   const hasHistory=state.historyIndex.some(x=>x.symbol===symbol);
   if(hasHistory){$('chartSymbol').value=symbol;state.currentChart=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),120)}
   else showMiniToast('قیمت نمایش داده شد؛ تاریخچه این نماد هنوز در آرشیو موجود نیست.');
@@ -496,29 +498,34 @@ function normalizeCryptoTicker(value){
  return aliases[raw]||raw;
 }
 const FEATURED_IRAN_SYMBOLS={BTC:'BTC_IRR',ETH:'ETH_IRR',TON:'TON_IRR',USDT:'USDT_IRR'};
+
 function iranCryptoTicker(q){
- const sym=String(q?.symbol||'').toUpperCase();
- const ticker=sym.endsWith('_IRR')?normalizeCryptoTicker(sym.slice(0,-4)):sym.endsWith('_IRT')?normalizeCryptoTicker(sym.slice(0,-4)):normalizeCryptoTicker(q?.ticker||q?.name_en||q?.name_fa||'');
- // Featured assets may only bind to their matching canonical Iran Market symbol.
- const required=FEATURED_IRAN_SYMBOLS[ticker];
- if(required&&sym!==required)return null;
- return ticker;
+ const sym=String(q?.symbol||'').trim().toUpperCase();
+ const canonical={
+  BTC:'BTC_IRR',ETH:'ETH_IRR',TON:'TON_IRR',USDT:'USDT_IRR',
+  SOL:'SOL_IRR',BNB:'BNB_IRR',XRP:'XRP_IRR',TRX:'TRX_IRR'
+ };
+ const found=Object.entries(canonical).find(([,required])=>required===sym);
+ if(found)return found[0];
+ if(!sym.endsWith('_IRR')&&!sym.endsWith('_IRT'))return null;
+ const ticker=sym.replace(/_(IRR|IRT)$/,'');
+ return /^[A-Z0-9]{2,12}$/.test(ticker)?ticker:null;
 }
+
 function quoteTimestampIsFresh(q,maxAgeMinutes=90){
  const t=Date.parse(q?.timestamp||q?.timestamp_tehran||'');
  return Number.isFinite(t)&&(Date.now()-t)>=-5*60*1000&&(Date.now()-t)<=maxAgeMinutes*60*1000;
 }
+
 function iranCryptoQuoteIsFresh(q){
  if(!q||!['IRT','IRR'].includes(String(q.currency||'').toUpperCase())||q.stale)return false;
  const p=toNum(q.price);if(p===null||p<=0||!quoteTimestampIsFresh(q,90))return false;
  const quality=Array.isArray(q.quality)?q.quality:[];
- // Standard Iranian exchange quotes must be clean. The current feed publishes ETH_IRR
- // under `other` with a `spike` flag, so accept only this exact, fresh exception and
- // preserve its warning visibly instead of silently dropping ETH.
- const standard=q.category==='crypto'&&q.market==='crypto_iran'&&quality.length===0;
- const ethereumFallback=q.symbol==='ETH_IRR'&&q.category==='other'&&q.market==='other'&&quality.length===1&&quality[0]==='spike';
- return standard||ethereumFallback;
+ // Only active Iranian crypto-market records with clean quality are treated as direct exchange quotes.
+ // ETH_IRR is currently provisional/other/spike in the source directory, so it is deliberately excluded.
+ return q.category==='crypto'&&q.market==='crypto_iran'&&quality.length===0;
 }
+
 const COIN_BUBBLE_SPECS={
  COIN_EMAMI_IRR:{label:'سکه امامی',grossWeight:8.133,bubbleSymbol:'COIN_EMAMI_BUBBLE_IRR'},
  COIN_BAHAR_IRR:{label:'سکه بهار آزادی',grossWeight:8.133,bubbleSymbol:'COIN_BAHAR_BUBBLE_IRR'},
@@ -623,6 +630,10 @@ async function loadTopCryptos(){
    const rawTicker=String(c.symbol||'').toUpperCase();
    const ticker=normalizeCryptoTicker(rawTicker)||normalizeCryptoTicker(c.nameid)||rawTicker;
    const local=iranByTicker.get(ticker)||null;
+   const usdtLocal=iranByTicker.get('USDT')||null;
+   const isEth=ticker==='ETH';
+   const ethCrossEstimate=isEth&&!local&&usdtLocal&&Number(usdtLocal.price)>0
+    ? Number(c.price_usd)*Number(usdtLocal.price) : null;
    return{
     id:c.id,
     symbol:'COINLORE_'+c.id,
@@ -635,13 +646,14 @@ async function loadTopCryptos(){
     currency:'USD',
     change_pct:Number(c.percent_change_24h),
     usd_change_pct:Number(c.percent_change_24h),
-    iran_price:local?Number(local.price):null,
-    iran_symbol:local?.symbol||null,
-    iran_source:local?.source||null,
-    iran_timestamp:local?.timestamp||null,
-    iran_change_pct:local?toNum(local.change_pct):null,
-    iran_price_stale:!local,
+    iran_price:local?Number(local.price):(ethCrossEstimate!==null?ethCrossEstimate:null),
+    iran_symbol:local?.symbol||(ethCrossEstimate!==null?'ETH_USD×USDT_IRR':null),
+    iran_source:local?.source||(ethCrossEstimate!==null?'CoinLore × Iran Market Data (USDT/IRT cross-rate)':null),
+    iran_timestamp:local?.timestamp||usdtLocal?.timestamp||null,
+    iran_change_pct:local?toNum(local.change_pct):(ethCrossEstimate!==null?toNum(c.percent_change_24h):null),
+    iran_price_stale:!local&&ethCrossEstimate===null,
     iran_quality:Array.isArray(local?.quality)?local.quality:[],
+    iran_is_estimate:!local&&ethCrossEstimate!==null,
     iran_market:local?.market||null,
     market_cap:Number(c.market_cap_usd??c.market_cap),
     volume_24h:Number(c.volume_24h_usd??c.volume_24h??c.volume24),
