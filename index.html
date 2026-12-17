@@ -412,17 +412,27 @@ html[data-theme="light"] .top.appbar {
   box-shadow: 0 8px 22px rgba(39,53,70,.13), inset 0 1px 0 #fff;
 }
 @media (max-width:560px) {
-  .app { padding-top: calc(112px + env(safe-area-inset-top, 0px)) !important; }
+  .app { padding-top: calc(38px + env(safe-area-inset-top, 0px)) !important; }
   .top.appbar { margin-bottom: 16px; }
 }
 
+</style>
+<style id="nebz-final-layout-fixes">
+/* Compact Telegram top clearance; balanced, consistent touch targets */
+.top.appbar{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:8px 12px;gap:12px}
+.top.appbar .iconbtn{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;display:grid;place-items:center;flex:0 0 48px;border-radius:50%;box-sizing:border-box}
+.top.appbar .iconbtn svg{width:21px;height:21px;display:block}
+.top.appbar .brand-center{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.rowprice{font-size:14px!important;font-weight:800!important;letter-spacing:-.2px}
+.market-row-button .rowprice{font-size:14px!important}
+@media(max-width:560px){.top.appbar{margin-bottom:13px;padding:7px 10px}.top.appbar .iconbtn{width:46px;height:46px;min-width:46px;min-height:46px;flex-basis:46px}.rowprice{font-size:14px!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top appbar">
  <button class="iconbtn" id="menuToggle" aria-label="باز کردن منو" aria-expanded="false" title="منو"><i data-lucide="menu"></i></button>
- <div class="brand brand-center"><div class="brand-wordmark"><span>NEBZ</span><small>نبض بازار</small></div></div>
+ <div class="brand brand-center"><div class="brand-wordmark"><span>NEBZ</span><small data-i18n="marketPulse">نبض بازار</small></div></div>
  <button class="iconbtn" id="refreshBtn" aria-label="به‌روزرسانی داده‌ها" title="به‌روزرسانی"><i data-lucide="refresh-cw"></i></button>
 </header>
 <div class="menu-backdrop" id="menuBackdrop"></div>
@@ -461,56 +471,56 @@ html[data-theme="light"] .top.appbar {
 <section class="page active" id="page-home">
  <section class="market-stage">
   <div class="stage-status">
-   <span class="stage-status-label">نمای زنده بازار</span>
+   <span class="stage-status-label" data-i18n="liveMarket">نمای زنده بازار</span>
    <span class="status"><i class="dot" id="statusDot"></i><span id="statusText">در حال اتصال</span></span>
   </div>
   <div class="stage-grid">
    <article class="floating-product gold-product">
-    <div class="product-cap">طلای ۱۸ عیار</div>
+    <div class="product-cap" data-i18n="gold18">طلای ۱۸ عیار</div>
     <div class="gold-ingot" aria-hidden="true"><span>Au</span><small>18K</small></div>
     <strong id="sideGoldPrice">—</strong>
-    <small>قیمت هر گرم · تومان</small>
+    <small data-i18n="pricePerGram">قیمت هر گرم · تومان</small>
     <span class="product-shine"></span>
    </article>
    <article class="main-market-card">
     <div class="main-card-top">
-     <span class="eyebrow">شاخص منتخب بازار</span>
+     <span class="eyebrow" data-i18n="selectedMarketIndex">شاخص منتخب بازار</span>
      <div class="hero-card-actions">
       <div class="hero-quote-switch" id="heroQuoteSwitch" role="group" aria-label="انتخاب نرخ مرجع">
-       <button type="button" class="active" data-hero-quote="usd" aria-pressed="true">دلار</button>
-       <button type="button" data-hero-quote="usdt" aria-pressed="false">تتر</button>
+       <button type="button" class="active" data-hero-quote="usd" aria-pressed="true" data-i18n="usd">دلار</button>
+       <button type="button" data-hero-quote="usdt" aria-pressed="false" data-i18n="usdt">تتر</button>
       </div>
-      <span class="live-tag"><i class="dot" id="mainStatusDot"></i> نرخ مرجع</span>
+      <span class="live-tag"><i class="dot" id="mainStatusDot"></i> <span data-i18n="referenceRate">نرخ مرجع</span></span>
      </div>
     </div>
-    <div class="main-card-title" id="mainCardTitle">قیمت دلار آزاد</div>
+    <div class="main-card-title" id="mainCardTitle" data-i18n="freeDollarPrice">قیمت دلار آزاد</div>
     <div class="main-price-row">
      <div class="main-price-symbol" id="mainPriceSymbol">$</div>
      <div class="main-price-copy">
       <strong id="marketLeadPrice">در حال دریافت…</strong>
-      <span id="mainPriceCurrency">تومان</span>
+      <span id="mainPriceCurrency" data-i18n="toman">تومان</span>
      </div>
     </div>
     <div class="main-card-bottom">
-     <div><small>تغییر ۲۴ ساعته</small><strong id="leadChange">—</strong></div>
-     <div><small>آخرین انتشار داده</small><strong id="updatedAt">در انتظار داده</strong></div>
+     <div><small data-i18n="change24h">تغییر ۲۴ ساعته</small><strong id="leadChange">—</strong></div>
+     <div><small data-i18n="lastPublished">آخرین انتشار داده</small><strong id="updatedAt" data-i18n="waitingData">در انتظار داده</strong></div>
     </div>
     <div class="glass-reflection"></div>
    </article>
    <article class="floating-product coin-product">
-    <div class="product-cap">سکه امامی</div>
+    <div class="product-cap" data-i18n="coinEmami">سکه امامی</div>
     <div class="coin-visual" aria-hidden="true"><span>آزادی</span><b>✦</b></div>
     <strong id="sideCoinPrice">—</strong>
-    <small>قیمت هر قطعه · تومان</small>
+    <small data-i18n="pricePerCoin">قیمت هر قطعه · تومان</small>
     <span class="product-shine"></span>
    </article>
   </div>
   <div class="quick-actions" aria-label="دسترسی سریع به بازارها">
-   <button class="quick-chip" data-quick-chart="GOLD_18K_IRR"><span>Au</span> طلای ۱۸</button>
-   <button class="quick-chip" data-quick-chart="COIN_EMAMI_IRR"><span>◉</span> سکه امامی</button>
-   <button class="quick-chip" data-quick-chart="COIN_HALF_IRR"><span>◌</span> نیم‌سکه</button>
-   <button class="quick-chip" data-quick-chart="COIN_QUARTER_IRR"><span>◍</span> ربع‌سکه</button>
-   <button class="quick-chip" data-goto="markets"><span>＄</span> ارزها</button>
+   <button class="quick-chip" data-quick-chart="GOLD_18K_IRR"><span>Au</span> <span data-i18n="goldQuick">طلای ۱۸</span></button>
+   <button class="quick-chip" data-quick-chart="COIN_EMAMI_IRR"><span>◉</span> <span data-i18n="coinQuick">سکه امامی</span></button>
+   <button class="quick-chip" data-quick-chart="COIN_HALF_IRR"><span>◌</span> <span data-i18n="halfCoin">نیم‌سکه</span></button>
+   <button class="quick-chip" data-quick-chart="COIN_QUARTER_IRR"><span>◍</span> <span data-i18n="quarterCoin">ربع‌سکه</span></button>
+   <button class="quick-chip" data-goto="markets"><span>＄</span> <span data-i18n="currencies">ارزها</span></button>
   </div>
   <div class="stage-foot">
    <span>قیمت‌ها مطابق آخرین داده منتشرشده در منبع</span>
@@ -1438,11 +1448,17 @@ document.addEventListener('pointerdown',event=>{
 
 
 const NEBZ_I18N={
- fa:{featuredPrices:'قیمت‌های منتخب',featuredSub:'دارایی‌های پرتقاضا در یک نگاه',priceTrend:'روند واقعی قیمت',dailyHistory:'تاریخچه روزانه منتشرشده در منبع داده',coinBubbles:'حباب سکه در بازار',bubbleSub:'مقدار فعلی و تاریخچه از Iran Market Data',marketStatus:'وضعیت بازار',marketStatusSub:'بر پایه تغییرات ثبت‌شده',financialToolsSub:'محاسبات کاربردی بدون خروج از مینی‌اپ',inflationCalc:'ماشین‌حساب تورم',coinBubbleCalc:'محاسبه‌گر حباب سکه',filterAll:'همه',filterCurrency:'ارز',filterGold:'طلا و سکه',filterCrypto:'رمزارز',filterMetals:'سایر فلزات',filterEnergy:'انرژی و کالا',allMarkets:'همه بازارها',financialTools:'محاسبه‌گرهای مالی',navHome:'خانه',navMarkets:'بازارها',navTools:'محاسبه‌گرها',preferences:'تنظیمات نمایش',appearance:'پوسته',system:'مطابق سیستم',dark:'تیره',light:'روشن',language:'زبان',settingsHint:'تنظیمات زبان و پوسته مستقل از یکدیگر ذخیره می‌شوند.',capitalTitle:'ارزش سرمایه در گذر زمان',capitalDesc:'اگر در گذشته یک دارایی خریده بودی، امروز ارزش آن چقدر بود؟',investedAmount:'مبلغ سرمایه‌گذاری (تومان)',assetToBuy:'دارایی مورد بررسی',purchaseDate:'تاریخ خرید فرضی',inflationBenchmark:'تورم سالانه مبنا (درصد)',calculateCapital:'محاسبه ارزش امروز',capitalEmptyTitle:'محاسبه‌گر آماده است',capitalEmptyDesc:'دارایی، مبلغ و تاریخ را انتخاب کن.',capitalFoot:'محاسبه فقط در صورت وجود تاریخچه معتبر برای دارایی انتخابی انجام می‌شود. کارمزد، مالیات، اختلاف خریدوفروش و سود نقدی لحاظ نشده‌اند.',strategyTitle:'مقایسه سناریوهای حفظ سرمایه',strategyDesc:'مقایسه عملکرد تاریخی دارایی‌ها با تورم فرضی؛ نه پیش‌بینی قطعی آینده.',horizon:'افق بررسی',annualInflation:'تورم سالانه فرضی',compareAssets:'مقایسه دارایی‌های دارای تاریخچه',strategyEmptyTitle:'هنوز مقایسه‌ای انجام نشده',strategyEmptyDesc:'برای شروع، مقایسه را اجرا کن.',strategyFoot:'رتبه‌بندی بر پایه بازده تحقق‌یافته در بازه تاریخی و نوسان مشاهده‌شده است. این شاخص احتمال آماری سود در آینده نیست و توصیه شخصی خریدوفروش محسوب نمی‌شود.',currentValue:'ارزش امروز',historicalValue:'قیمت در تاریخ مبنا',assetReturn:'بازده دارایی',inflationValue:'ارزش تعدیل‌شده با تورم',realReturn:'بازده واقعی نسبت به تورم',notEnoughHistory:'برای این دارایی در تاریخ انتخابی داده تاریخی کافی وجود ندارد.',noHistory:'تاریخچه این نماد در آرشیو فعلی موجود نیست.',risk:'نوسان تاریخی',historicalReturn:'بازده تاریخی',aboveInflation:'بالاتر از تورم فرضی',belowInflation:'پایین‌تر از تورم فرضی',nearInflation:'نزدیک به تورم فرضی',notForecast:'این مقایسه توصیف گذشته است، نه پیش‌بینی آینده.',historicalBest:'بهترین عملکرد تاریخی در این بازه',riskCaution:'بازده بالاتر به‌تنهایی به معنی ریسک کمتر یا سود آینده نیست.',noComparableAssets:'در بازه انتخابی تاریخچه کافی برای مقایسه دارایی‌ها پیدا نشد.',units:'واحد'},
- en:{featuredPrices:'Featured prices',featuredSub:'Popular assets at a glance',priceTrend:'Price history',dailyHistory:'Daily history published by the data source',coinBubbles:'Coin market premiums',bubbleSub:'Current values and history from Iran Market Data',marketStatus:'Market status',marketStatusSub:'Based on recorded changes',financialToolsSub:'Useful calculations inside the mini app',inflationCalc:'Inflation calculator',coinBubbleCalc:'Coin premium calculator',filterAll:'All',filterCurrency:'Currencies',filterGold:'Gold & coins',filterCrypto:'Crypto',filterMetals:'Other metals',filterEnergy:'Energy & commodities',allMarkets:'All markets',financialTools:'Financial calculators',navHome:'Home',navMarkets:'Markets',navTools:'Calculators',preferences:'Display settings',appearance:'Appearance',system:'System',dark:'Dark',light:'Light',language:'Language',settingsHint:'Language and appearance preferences are saved independently.',capitalTitle:'Capital over time',capitalDesc:'If you had bought an asset in the past, what would it be worth today?',investedAmount:'Investment amount (Toman)',assetToBuy:'Asset',purchaseDate:'Hypothetical purchase date',inflationBenchmark:'Annual inflation benchmark (%)',calculateCapital:'Calculate current value',capitalEmptyTitle:'Calculator ready',capitalEmptyDesc:'Choose an asset, amount and date.',capitalFoot:'Calculated only when valid history exists. Fees, taxes, spreads and cash distributions are excluded.',strategyTitle:'Capital preservation scenarios',strategyDesc:'Compare historical asset performance with assumed inflation; not a forecast.',horizon:'Horizon',annualInflation:'Assumed annual inflation',compareAssets:'Compare assets with available history',strategyEmptyTitle:'No comparison yet',strategyEmptyDesc:'Run the comparison to begin.',strategyFoot:'Ranking uses realized historical return and observed volatility. It is not a statistical probability of future profit or personalized investment advice.',currentValue:'Current value',historicalValue:'Price at baseline',assetReturn:'Asset return',inflationValue:'Inflation-adjusted value',realReturn:'Real return vs inflation',notEnoughHistory:'Not enough historical data for this asset on the selected date.',noHistory:'No history is available for this symbol in the current archive.',risk:'Historical volatility',historicalReturn:'Historical return',aboveInflation:'Above assumed inflation',belowInflation:'Below assumed inflation',nearInflation:'Near assumed inflation',notForecast:'This comparison describes the past, not the future.',historicalBest:'Best historical performance in this window',riskCaution:'Higher returns do not automatically mean lower risk or future profit.',noComparableAssets:'No assets had sufficient history for this comparison window.',units:'units'}
+ fa:{usd:'دلار',usdt:'تتر',goldQuick:'طلای ۱۸',coinQuick:'سکه امامی',halfCoin:'نیم‌سکه',quarterCoin:'ربع‌سکه',currencies:'ارزها',liveMarket:'نمای زنده بازار',gold18:'طلای ۱۸ عیار',coinEmami:'سکه امامی',pricePerGram:'قیمت هر گرم · تومان',pricePerCoin:'قیمت هر قطعه · تومان',selectedMarketIndex:'شاخص منتخب بازار',referenceRate:'نرخ مرجع',freeDollarPrice:'قیمت دلار آزاد',toman:'تومان',change24h:'تغییر ۲۴ ساعته',lastPublished:'آخرین انتشار داده',waitingData:'در انتظار داده',marketPulse:'نبض بازار',closeMenu:'بستن منو',openMenu:'باز کردن منو',refreshData:'به‌روزرسانی داده‌ها',showAllAssets:'مشاهده همه دارایی‌ها',featuredPrices:'قیمت‌های منتخب',featuredSub:'دارایی‌های پرتقاضا در یک نگاه',priceTrend:'روند واقعی قیمت',dailyHistory:'تاریخچه روزانه منتشرشده در منبع داده',coinBubbles:'حباب سکه در بازار',bubbleSub:'مقدار فعلی و تاریخچه از Iran Market Data',marketStatus:'وضعیت بازار',marketStatusSub:'بر پایه تغییرات ثبت‌شده',financialToolsSub:'محاسبات کاربردی بدون خروج از مینی‌اپ',inflationCalc:'ماشین‌حساب تورم',coinBubbleCalc:'محاسبه‌گر حباب سکه',filterAll:'همه',filterCurrency:'ارز',filterGold:'طلا و سکه',filterCrypto:'رمزارز',filterMetals:'سایر فلزات',filterEnergy:'انرژی و کالا',allMarkets:'همه بازارها',financialTools:'محاسبه‌گرهای مالی',navHome:'خانه',navMarkets:'بازارها',navTools:'محاسبه‌گرها',preferences:'تنظیمات نمایش',appearance:'پوسته',system:'مطابق سیستم',dark:'تیره',light:'روشن',language:'زبان',settingsHint:'تنظیمات زبان و پوسته مستقل از یکدیگر ذخیره می‌شوند.',capitalTitle:'ارزش سرمایه در گذر زمان',capitalDesc:'اگر در گذشته یک دارایی خریده بودی، امروز ارزش آن چقدر بود؟',investedAmount:'مبلغ سرمایه‌گذاری (تومان)',assetToBuy:'دارایی مورد بررسی',purchaseDate:'تاریخ خرید فرضی',inflationBenchmark:'تورم سالانه مبنا (درصد)',calculateCapital:'محاسبه ارزش امروز',capitalEmptyTitle:'محاسبه‌گر آماده است',capitalEmptyDesc:'دارایی، مبلغ و تاریخ را انتخاب کن.',capitalFoot:'محاسبه فقط در صورت وجود تاریخچه معتبر برای دارایی انتخابی انجام می‌شود. کارمزد، مالیات، اختلاف خریدوفروش و سود نقدی لحاظ نشده‌اند.',strategyTitle:'مقایسه سناریوهای حفظ سرمایه',strategyDesc:'مقایسه عملکرد تاریخی دارایی‌ها با تورم فرضی؛ نه پیش‌بینی قطعی آینده.',horizon:'افق بررسی',annualInflation:'تورم سالانه فرضی',compareAssets:'مقایسه دارایی‌های دارای تاریخچه',strategyEmptyTitle:'هنوز مقایسه‌ای انجام نشده',strategyEmptyDesc:'برای شروع، مقایسه را اجرا کن.',strategyFoot:'رتبه‌بندی بر پایه بازده تحقق‌یافته در بازه تاریخی و نوسان مشاهده‌شده است. این شاخص احتمال آماری سود در آینده نیست و توصیه شخصی خریدوفروش محسوب نمی‌شود.',currentValue:'ارزش امروز',historicalValue:'قیمت در تاریخ مبنا',assetReturn:'بازده دارایی',inflationValue:'ارزش تعدیل‌شده با تورم',realReturn:'بازده واقعی نسبت به تورم',notEnoughHistory:'برای این دارایی در تاریخ انتخابی داده تاریخی کافی وجود ندارد.',noHistory:'تاریخچه این نماد در آرشیو فعلی موجود نیست.',risk:'نوسان تاریخی',historicalReturn:'بازده تاریخی',aboveInflation:'بالاتر از تورم فرضی',belowInflation:'پایین‌تر از تورم فرضی',nearInflation:'نزدیک به تورم فرضی',notForecast:'این مقایسه توصیف گذشته است، نه پیش‌بینی آینده.',historicalBest:'بهترین عملکرد تاریخی در این بازه',riskCaution:'بازده بالاتر به‌تنهایی به معنی ریسک کمتر یا سود آینده نیست.',noComparableAssets:'در بازه انتخابی تاریخچه کافی برای مقایسه دارایی‌ها پیدا نشد.',units:'واحد'},
+ en:{usd:'USD',usdt:'USDT',goldQuick:'18K Gold',coinQuick:'Emami Coin',halfCoin:'Half Coin',quarterCoin:'Quarter Coin',currencies:'Currencies',liveMarket:'Live market',gold18:'18K gold',coinEmami:'Emami coin',pricePerGram:'Price per gram · Toman',pricePerCoin:'Price per coin · Toman',selectedMarketIndex:'Selected market index',referenceRate:'Reference rate',freeDollarPrice:'Free-market USD price',toman:'Toman',change24h:'24-hour change',lastPublished:'Last updated',waitingData:'Waiting for data',marketPulse:'Market pulse',closeMenu:'Close menu',openMenu:'Open menu',refreshData:'Refresh data',showAllAssets:'View all assets',featuredPrices:'Featured prices',featuredSub:'Popular assets at a glance',priceTrend:'Price history',dailyHistory:'Daily history published by the data source',coinBubbles:'Coin market premiums',bubbleSub:'Current values and history from Iran Market Data',marketStatus:'Market status',marketStatusSub:'Based on recorded changes',financialToolsSub:'Useful calculations inside the mini app',inflationCalc:'Inflation calculator',coinBubbleCalc:'Coin premium calculator',filterAll:'All',filterCurrency:'Currencies',filterGold:'Gold & coins',filterCrypto:'Crypto',filterMetals:'Other metals',filterEnergy:'Energy & commodities',allMarkets:'All markets',financialTools:'Financial calculators',navHome:'Home',navMarkets:'Markets',navTools:'Calculators',preferences:'Display settings',appearance:'Appearance',system:'System',dark:'Dark',light:'Light',language:'Language',settingsHint:'Language and appearance preferences are saved independently.',capitalTitle:'Capital over time',capitalDesc:'If you had bought an asset in the past, what would it be worth today?',investedAmount:'Investment amount (Toman)',assetToBuy:'Asset',purchaseDate:'Hypothetical purchase date',inflationBenchmark:'Annual inflation benchmark (%)',calculateCapital:'Calculate current value',capitalEmptyTitle:'Calculator ready',capitalEmptyDesc:'Choose an asset, amount and date.',capitalFoot:'Calculated only when valid history exists. Fees, taxes, spreads and cash distributions are excluded.',strategyTitle:'Capital preservation scenarios',strategyDesc:'Compare historical asset performance with assumed inflation; not a forecast.',horizon:'Horizon',annualInflation:'Assumed annual inflation',compareAssets:'Compare assets with available history',strategyEmptyTitle:'No comparison yet',strategyEmptyDesc:'Run the comparison to begin.',strategyFoot:'Ranking uses realized historical return and observed volatility. It is not a statistical probability of future profit or personalized investment advice.',currentValue:'Current value',historicalValue:'Price at baseline',assetReturn:'Asset return',inflationValue:'Inflation-adjusted value',realReturn:'Real return vs inflation',notEnoughHistory:'Not enough historical data for this asset on the selected date.',noHistory:'No history is available for this symbol in the current archive.',risk:'Historical volatility',historicalReturn:'Historical return',aboveInflation:'Above assumed inflation',belowInflation:'Below assumed inflation',nearInflation:'Near assumed inflation',notForecast:'This comparison describes the past, not the future.',historicalBest:'Best historical performance in this window',riskCaution:'Higher returns do not automatically mean lower risk or future profit.',noComparableAssets:'No assets had sufficient history for this comparison window.',units:'units'}
 };
 function setNebzTheme(mode){const theme=mode==='system'?(window.matchMedia?.('(prefers-color-scheme: light)').matches?'light':'dark'):mode;document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem('nebz-theme-mode',mode)}catch(e){}const tg=window.Telegram?.WebApp;try{tg?.setHeaderColor?.(theme==='light'?'#edf1f5':'#0b0d11');tg?.setBackgroundColor?.(theme==='light'?'#edf1f5':'#0b0d11')}catch(e){}}
-function setNebzLanguage(lang){const chosen=lang==='en'?'en':'fa';document.documentElement.lang=chosen;document.documentElement.dir=chosen==='fa'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{const v=NEBZ_I18N[chosen][el.dataset.i18n];if(v)el.textContent=v});try{localStorage.setItem('nebz-language',chosen)}catch(e){}paintLucideIcons()}
+function setNebzLanguage(lang){const chosen=lang==='en'?'en':'fa';document.documentElement.lang=chosen;document.documentElement.dir=chosen==='fa'?'rtl':'ltr';
+ const labels=NEBZ_I18N[chosen];
+ const menu=$('menuToggle'),refresh=$('refreshBtn'),close=$('menuClose');
+ if(menu){menu.setAttribute('aria-label',labels.openMenu);menu.title=labels.openMenu}
+ if(refresh){refresh.setAttribute('aria-label',labels.refreshData);refresh.title=labels.refreshData}
+ if(close){close.setAttribute('aria-label',labels.closeMenu);close.title=labels.closeMenu}
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const v=NEBZ_I18N[chosen][el.dataset.i18n];if(v)el.textContent=v});try{localStorage.setItem('nebz-language',chosen)}catch(e){}paintLucideIcons()}
 function initNebzPreferences(){let theme='system',lang='fa';try{theme=localStorage.getItem('nebz-theme-mode')||'system';lang=localStorage.getItem('nebz-language')||'fa'}catch(e){}const tm=$('themeMode'),lm=$('languageMode');if(tm){tm.value=theme;tm.addEventListener('change',()=>setNebzTheme(tm.value))}if(lm){lm.value=lang;lm.addEventListener('change',()=>setNebzLanguage(lm.value))}setNebzTheme(theme);setNebzLanguage(lang);window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change',()=>{let m='system';try{m=localStorage.getItem('nebz-theme-mode')||'system'}catch(e){}if(m==='system')setNebzTheme('system')})}
 function initMarketChartRows(){const list=$('marketList');if(!list||list.dataset.chartBound)return;list.dataset.chartBound='1';list.addEventListener('click',e=>{const row=e.target.closest('[data-market-symbol]');if(!row)return;const symbol=row.dataset.marketSymbol;if(!state.historyIndex.some(x=>x.symbol===symbol)){showMiniToast(NEBZ_I18N[document.documentElement.lang==='en'?'en':'fa'].noHistory);return}nav('home');$('chartSymbol').value=symbol;loadChart(symbol);setTimeout(()=>$('chartWrap').scrollIntoView({behavior:'smooth',block:'center'}),120)})}
 function cleanHistory(rows){return rows.map(r=>({date:new Date(r.t||r.date||r.timestamp),price:toNum(r.close),row:r})).filter(x=>Number.isFinite(x.date.getTime())&&x.price>0&&(!Array.isArray(x.row.quality)||!x.row.quality.length)).sort((a,b)=>a.date-b.date)}
@@ -1507,3 +1523,4 @@ initAmbientParticles();loadCurrent();setInterval(()=>loadCurrent(),5*60*1000);
 })();
 </script>
 </body></html>
+
