@@ -342,6 +342,80 @@ html[data-theme="light"] .market-asset-icon{background:rgba(255,255,255,.72);bor
 @media(max-width:560px){.market-row-button{grid-template-columns:30px minmax(0,1fr) auto auto;gap:7px}.market-asset-icon{width:30px;height:30px}.market-row-button .row-chart-hint{display:grid;width:24px;height:24px}.coin-bubble{padding:7px 4px}}
 @media(prefers-reduced-motion:reduce){.coin-bubble{animation:none!important;translate:none!important;rotate:none!important}}
 
+
+
+/* NEBZ light-theme legibility + Telegram chrome clearance */
+html[data-theme="light"] .stage-foot,
+html[data-theme="light"] .stage-foot .linkbtn,
+html[data-theme="light"] .quick-chip,
+html[data-theme="light"] .main-card-title,
+html[data-theme="light"] .main-price-copy span,
+html[data-theme="light"] .main-card-bottom small,
+html[data-theme="light"] .main-card-bottom strong,
+html[data-theme="light"] .product-cap,
+html[data-theme="light"] .floating-product>small,
+html[data-theme="light"] .sectionhead p,
+html[data-theme="light"] .asset-unit,
+html[data-theme="light"] .asset-name,
+html[data-theme="light"] .coin-bubble small {
+  color: #354354 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .quick-chip {
+  background: rgba(255,255,255,.82);
+  border-color: rgba(48,63,80,.18);
+  box-shadow: 0 3px 10px rgba(31,45,61,.06);
+}
+html[data-theme="light"] .quick-chip span,
+html[data-theme="light"] .stage-foot .linkbtn {
+  color: #684606 !important;
+}
+html[data-theme="light"] .stage-foot {
+  border-top-color: rgba(48,63,80,.16);
+}
+html[data-theme="light"] .main-market-card {
+  box-shadow: 0 12px 28px rgba(50,65,84,.16), inset 0 1px 0 #fff !important;
+}
+html[data-theme="light"] .floating-product {
+  box-shadow: 0 9px 22px rgba(50,65,84,.12), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+html[data-theme="light"] .market-stage {
+  box-shadow: 0 16px 38px rgba(50,65,84,.14), inset 0 1px 0 #fff !important;
+}
+html[data-theme="light"] .top.appbar {
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(43,58,76,.12);
+  box-shadow: 0 8px 22px rgba(39,53,70,.12), inset 0 1px 0 rgba(255,255,255,.95);
+}
+html[data-theme="light"] .top.appbar .iconbtn {
+  color: #263648;
+  background: rgba(255,255,255,.88);
+  border-color: rgba(43,58,76,.17);
+  box-shadow: 0 2px 7px rgba(39,53,70,.08);
+}
+/* Telegram's native Close / overflow controls occupy the upper safe area.
+   Keep the app's own refresh and menu controls completely below them. */
+.app {
+  padding-top: calc(104px + env(safe-area-inset-top, 0px)) !important;
+}
+.top.appbar {
+  min-height: 48px;
+  padding: 5px 10px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 8px 22px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="light"] .top.appbar {
+  background: rgba(255,255,255,.76);
+  border-color: rgba(43,58,76,.13);
+  box-shadow: 0 8px 22px rgba(39,53,70,.13), inset 0 1px 0 #fff;
+}
+@media (max-width:560px) {
+  .app { padding-top: calc(112px + env(safe-area-inset-top, 0px)) !important; }
+  .top.appbar { margin-bottom: 16px; }
+}
+
 </style>
 </head>
 <body>
